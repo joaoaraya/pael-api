@@ -1,0 +1,75 @@
+const User = use('App/Models/User');
+const Hash = use('Hash');
+
+class AuthController {
+    async login({ request, auth, response }) {
+        try {
+            const { id_cim, ds_password } = request.all();
+
+            const user = await User.findBy("id_cim", id_cim);
+
+            if (!user) {
+                return response.status(404).send({ response: "error", message: "CIM inválido" });
+            }
+
+            // Verificar se a senha fornecida corresponde à senha criptografada no banco de dados
+            const isVerified = await Hash.verify(ds_password, user.ds_password);
+
+            if (!isVerified) {
+                return response.status(401).send({ response: "error", message: "Senha incorreta" });
+            }
+
+            const token = await auth.attempt(id_cim, ds_password);
+            return token;
+        }
+        catch (error) {
+            console.error(error);
+            return response.status(500).send({ response: "error", message: "Erro no servidor", error: error });
+        }
+    }
+
+    async register({ request, response }) {
+        const { id_cim, ds_password } = request.all();
+
+        try {
+            // Criptografe a senha antes de armazená-la no banco de dados
+            const hashedPassword = await Hash.make(ds_password);
+
+            const user = new User();
+            user.id_cim = id_cim;
+            user.ds_password = hashedPassword;
+            await user.save();
+
+            return response.status(201).send({ response: "sucess", message: "Usuário registrado" });
+        }
+        catch (error) {
+            console.error(error);
+            response.status(400).send({ response: "error", message: "Erro ao registrar usuário", error: error });
+        }
+    }
+
+    async multiRegister({ request, response }) {
+        const { users } = request.only(['users']); // Obtenha a matriz de usuários do JSON
+
+        try {
+            for (const userData of users) {
+                const { id_cim, ds_password } = userData;
+
+                // Criptografe a senha antes de armazená-la no banco de dados
+                const hashedPassword = await Hash.make(ds_password);
+
+                const user = new User();
+                user.id_cim = id_cim;
+                user.ds_password = hashedPassword;
+                await user.save();
+            }
+
+            return response.status(201).send({ response: "success", message: "Usuários registrados com sucesso" });
+        } catch (error) {
+            console.error(error);
+            response.status(400).send({ response: "error", message: "Erro ao registrar usuários", error: error });
+        }
+    }
+}
+
+module.exports = AuthController
