@@ -4,7 +4,7 @@ const User = use('App/Models/User');
 const UserData = use('App/Models/UserData');
 const Sharp = require('sharp');
 
-class ImagemController {
+class profilePictureController {
     async upload({ params, request, response, auth }) {
         try {
             const tb_column = "id_cim"; // Qual coluna pesquisar
@@ -117,4 +117,4 @@ class ImagemController {
     }
 }
 
-module.exports = ImagemController;
+module.exports = profilePictureController;

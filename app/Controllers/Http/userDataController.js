@@ -1,41 +1,93 @@
 'use strict';
 
 const Hash = use('Hash');
-const User = use('App/Models/User'); // Dados e funções para esta tabela
-const UserData = use('App/Models/UserData'); // Dados e funções para esta tabela
+// Dados e funções para esta tabela
+const User = use('App/Models/User');
+const UserData = use('App/Models/UserData');
+const UserHistory = use('App/Models/UserHistory');
 
-class UserController {
+class UserDataController {
 
     /* Mostrar dados de todos os usuarios */
     async index({ response, auth }) {
         try {
-            const userPresidente = await UserData.query().where("nm_cargo", "PRESIDENTE").first();
+            const defaultColumns = ["ds_foto_url", "nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "dt_cargo_nomeacao", "ic_ativo", "ds_situacao"];
+            const selectedColumns = {
+                default: defaultColumns,
+                all: [...defaultColumns, "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"]
+            };
 
-            const selectedColumns = ["ds_foto_url", "nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao"];
-            const userSelectedData = await UserData.query().select(selectedColumns).fetch();
-            const userData = await UserData.query().fetch();
+            // Me mostre dados do usuario com o 'nm_cargo' = Presidente
+            const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
 
-            if (userPresidente) {
-                if (userData && userSelectedData) {
-                    // Verifica se o "id_cim" do usuário autenticado é o mesmo "id_cim" do usuario Presidente
-                    if (auth.user.id_cim === userPresidente.id_cim) {
-                        // Mostrar todos os dados para o usuario Presidente
-                        return userData;
-                    }
-                    else {
-                        // Mostrar dados selecionados para os demais usuarios
-                        return userSelectedData;
-                    }
-                }
+            if (!userPresidente) {
                 return response.status(401).send({ response: "error", message: "Autenticação negada" });
             }
-            // Se não encontrar um usuario Presidente (raro)
+
+            // Verifica se o "id_cim" do usuário autenticado é o mesmo "id_cim" do usuario Presidente
+            const isUserPresidente = auth.user.id_cim === userPresidente.id_cim;
+
+            // Quantas colunas mostrar? Mais para o Presidente / Menos para o usuario comum
+            let columns = isUserPresidente ? selectedColumns.all : selectedColumns.default;
+            let userData = await UserData.query().select(columns).orderBy('nm_pessoa', 'asc').fetch();
+
+            if (!userData) {
+                return response.status(401).send({ response: "error", message: "Autenticação negada" });
+            }
+
+            // Se eu for o usuario com o cargo de Presidente
+            if (isUserPresidente) {
+                // Adicionar histórico de cargos para cada usuario listado
+                userData = await Promise.all(userData.rows.map(async (user) => {
+                    const userHistories = await UserHistory.query()
+                        .select('nm_cargo', 'dt_cargo_nomeacao', 'dt_cargo_termino')
+                        .where('id_cim', user.id_cim)
+                        .orderBy('dt_cargo_nomeacao', 'desc')
+                        .fetch();
+
+                    if (userHistories) {
+                        const cargos = userHistories.toJSON().map(cargo => ({
+                            nome: cargo.nm_cargo,
+                            dataNomeacao: cargo.dt_cargo_nomeacao,
+                            dataTermino: cargo.dt_cargo_termino
+                        }));
+
+                        return {
+                            fotoURL: user.ds_foto_url,
+                            nome: user.nm_pessoa,
+                            cim: user.id_cim,
+                            loja: user.nm_loja,
+                            lojaNumero: user.id_loja,
+                            cargo: user.nm_cargo,
+                            cargoNomeacao: user.dt_cargo_nomeacao,
+                            ativo: user.ic_ativo,
+                            situacao: user.ds_situacao,
+                            cpf: user.nr_cpf,
+                            email: user.ds_email,
+                            celular: user.nr_celular,
+                            cimSuplente: user.id_cim_suplente,
+                            nomeSuplente: user.nm_suplente,
+                            cargos: cargos
+                        }
+                    }
+                }));
+            }
+            // Se eu for o usuario comum
             else {
-                if (userSelectedData) {
-                    return userSelectedData;
-                }
-                return response.status(401).send({ response: "error", message: "Autenticação negada" });
+                userData = userData.rows.map(user => ({
+                    fotoURL: user.ds_foto_url,
+                    nome: user.nm_pessoa,
+                    cim: user.id_cim,
+                    loja: user.nm_loja,
+                    lojaNumero: user.id_loja,
+                    cargo: user.nm_cargo,
+                    cargoNomeacao: user.dt_cargo_nomeacao,
+                    ativo: user.ic_ativo,
+                    situacao: user.ds_situacao
+                }));
             }
+
+            return userData;
         }
         catch (error) {
             console.error(error);
@@ -136,4 +188,4 @@ class UserController {
     }
 }
 
-module.exports = UserController
+module.exports = UserDataController
