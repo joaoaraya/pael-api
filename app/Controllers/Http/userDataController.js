@@ -6,17 +6,36 @@ const UserData = use('App/Models/UserData'); // Dados e funções para esta tabe
 
 class UserController {
 
-    /* Mostrar todos os dados */
-    async index({ response }) {
+    /* Mostrar dados de todos os usuarios */
+    async index({ response, auth }) {
         try {
+            const userPresidente = await UserData.query().where("nm_cargo", "PRESIDENTE").first();
+
+            const selectedColumns = ["ds_foto_url", "nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao"];
+            const userSelectedData = await UserData.query().select(selectedColumns).fetch();
             const userData = await UserData.query().fetch();
-            const user = await User.query().fetch();
 
-            if (userData && user) {
-                return [userData, user]
+            if (userPresidente) {
+                if (userData && userSelectedData) {
+                    // Verifica se o "id_cim" do usuário autenticado é o mesmo "id_cim" do usuario Presidente
+                    if (auth.user.id_cim === userPresidente.id_cim) {
+                        // Mostrar todos os dados para o usuario Presidente
+                        return userData;
+                    }
+                    else {
+                        // Mostrar dados selecionados para os demais usuarios
+                        return userSelectedData;
+                    }
+                }
+                return response.status(401).send({ response: "error", message: "Autenticação negada" });
             }
-
-            return response.status(401).send({ response: "error", message: "Autenticação negada" });
+            // Se não encontrar um usuario Presidente (raro)
+            else {
+                if (userSelectedData) {
+                    return userSelectedData;
+                }
+                return response.status(401).send({ response: "error", message: "Autenticação negada" });
+            }
         }
         catch (error) {
             console.error(error);
