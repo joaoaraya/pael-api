@@ -15,11 +15,11 @@ Route.group(() => {
 
     Route.get("comissao", "ComissaoController.index"); // Mostrar todas comissões
 
-    Route.get("userdata", "UserDataController.index"); // Mostrar todos dados
-    Route.post("userdata", "UserDataController.store"); // Criar dados
+    Route.get("userdata", "UserDataController.index"); // Mostrar dados de todos usuarios
+    Route.post("userdata", "UserDataController.store"); // Criar dados para usuarios
 
-    Route.get("userdata/cim=:id_cim", "UserDataController.show"); // Ver dados específicos
-    Route.put("userdata/cim=:id_cim", "UserDataController.update"); // Atualizar dados específicos
+    Route.get("userdata/cim=:id_cim", "UserDataController.show"); // Ver dados específicos de usuarios
+    Route.put("userdata/cim=:id_cim", "UserDataController.update"); // Atualizar dados específicos de usuarios
     Route.put("userdata/picture/cim=:id_cim", "ProfilePictureController.upload"); // Atualizar foto de perfil
 
 
