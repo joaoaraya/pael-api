@@ -40,9 +40,9 @@ class UserDataController {
                 // Adicionar histórico de cargos para cada usuario listado
                 userData = await Promise.all(userData.rows.map(async (user) => {
                     const userHistories = await UserHistory.query()
-                        .select('nm_cargo', 'dt_cargo_nomeacao', 'dt_cargo_termino')
-                        .where('id_cim', user.id_cim)
-                        .orderBy('dt_cargo_nomeacao', 'desc')
+                        .select("nm_cargo", "dt_cargo_nomeacao", "dt_cargo_termino")
+                        .where("id_cim", user.id_cim)
+                        .orderBy("dt_cargo_nomeacao", "desc")
                         .fetch();
 
                     if (userHistories) {

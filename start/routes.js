@@ -14,7 +14,9 @@ Route.get("userdata/picture/:size/cim=:id_cim", "UserDataPictureController.show"
 Route.group(() => {
     Route.get("comissao", "ComissaoController.index"); // Mostrar todas comissões
 
-    Route.post("userdata/cargo/cim=:id_cim", "UserDataCargoController.store"); // Criar dados para usuarios
+    Route.post("userdata/cargo/cim=:id_cim", "UserDataCargoController.store"); // Atribuir novo cargo
+
+    Route.get("userdata/cargos", "UserDataCargoController.index"); // Mostrar todos cargos
 
     Route.get("userdata", "UserDataController.index"); // Mostrar dados de todos usuarios
     Route.post("userdata", "UserDataController.store"); // Criar dados para usuarios

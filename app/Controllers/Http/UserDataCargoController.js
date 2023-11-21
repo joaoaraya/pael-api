@@ -9,7 +9,27 @@ const UserHistory = use('App/Models/UserHistory');
 class UserDataCargoController {
 
     /* Mostrar todos cargos atribuidos aos usuarios */
-    async index({ response, auth }) {
+    async index({ response }) {
+        try {
+            // Liste todos os cargos ocupados por usuarios
+            const userCargos = await UserData.query()
+                .select("id_cim", "nm_cargo")
+                .whereNotNull("nm_cargo") // Não nulos
+                .where("nm_cargo", "<>", "") // diferente de ""
+                .orderBy("nm_cargo", "asc")
+                .fetch();
+
+            if (userCargos) {
+                return userCargos.rows.map(user => ({
+                    cim: user.id_cim,
+                    cargo: user.nm_cargo
+                }));
+            }
+        }
+        catch (error) {
+            console.error(error);
+            return response.status(500).send({ response: "error", message: "Erro no servidor", details: error });
+        }
     }
 
     /* Criar novo cargo */
@@ -39,7 +59,7 @@ class UserDataCargoController {
                     return response.status(200).send({ response: "error", message: "Usuário já possui cargo", details: user.nm_cargo });
                 }
 
-                // Verificar se o cargo solicidato já está atribuido a um usuário
+                // Verifica se o cargo solicidato já está atribuido a um usuário
                 const dataCargo = request.only(["nm_cargo"]);
                 const cargoExists = await UserData.query().select("nm_cargo").where("nm_cargo", dataCargo.nm_cargo).first();
 
@@ -47,7 +67,7 @@ class UserDataCargoController {
                     return response.status(200).send({ response: "error", message: "Cargo indisponível" });
                 }
 
-                // Atribuir cargo ao id_cim do usuario + salvar histórico
+                // Atribui cargo ao id_cim do usuario + salva o histórico
                 const userCargo = await UserData.query().where("id_cim", params.id_cim).update(dataCargo);
 
                 const dataHistory = {
@@ -73,31 +93,9 @@ class UserDataCargoController {
 
     /* Mostrar cargo de um usuario específica */
     async show({ params, auth, response }) {
-        try {
-            const tb_column = "id_cim"; // Qual coluna pesquisar
-            const selectedColumns = ["nm_pessoa", "nr_cpf", "ds_email", "nr_celular", "ds_foto_url"]; // Quais colunas mosrtar
 
-            const user = await User.query().where(tb_column, params.id_cim).first(); // Pesquisar id_cim na tabela de logins
-            const userData = await UserData.query().where(tb_column, params.id_cim).select(selectedColumns).first(); // pesquisar o mesmo id_cim na tabela de dados dos usuários
-
-            if (!user) {
-                return response.status(404).send({ response: "error", message: "Usuário não encontrado" });
-            }
-
-            // Verifica se o usuário autenticado é o mesmo que está tentando visualizar o perfil
-            if (auth.user.id_cim === user.id_cim) {
-                // Mostrar colunas selecinadas no resultado
-                return userData;
-            }
-            else {
-                return response.status(403).send({ response: "error", message: "Permição negada" });
-            }
-        }
-        catch (error) {
-            console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", details: error });
-        }
     }
+
 
     /* Atualizar dados */
     async update({ params, request, response, auth }) {
