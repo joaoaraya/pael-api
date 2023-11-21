@@ -8,22 +8,20 @@ Route.post("registerMulti", "AuthController.multiRegister"); // Cadastrar muitos
 
 Route.post("login", "AuthController.login");
 
-Route.get("userdata/picture/:size/cim=:id_cim", "ProfilePictureController.show"); // Mostrar foto de perfil
+Route.get("userdata/picture/:size/cim=:id_cim", "UserDataPictureController.show"); // Mostrar foto de perfil
 
 // Grupo de rotas protegidas que exigem autenticação JWT
 Route.group(() => {
-
     Route.get("comissao", "ComissaoController.index"); // Mostrar todas comissões
+
+    Route.post("userdata/cargo/cim=:id_cim", "UserDataCargoController.store"); // Criar dados para usuarios
 
     Route.get("userdata", "UserDataController.index"); // Mostrar dados de todos usuarios
     Route.post("userdata", "UserDataController.store"); // Criar dados para usuarios
 
     Route.get("userdata/cim=:id_cim", "UserDataController.show"); // Ver dados específicos de usuarios
     Route.put("userdata/cim=:id_cim", "UserDataController.update"); // Atualizar dados específicos de usuarios
-    Route.put("userdata/picture/cim=:id_cim", "ProfilePictureController.upload"); // Atualizar foto de perfil
-
-
-
+    Route.put("userdata/picture/cim=:id_cim", "UserDataPictureController.upload"); // Atualizar foto de perfil
 }).middleware(['auth']);
 
 Route.get('/', () => {

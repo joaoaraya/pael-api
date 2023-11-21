@@ -4,7 +4,7 @@ const User = use('App/Models/User');
 const UserData = use('App/Models/UserData');
 const Sharp = require('sharp');
 
-class profilePictureController {
+class UserDataPictureController {
     async upload({ params, request, response, auth }) {
         try {
             const tb_column = "id_cim"; // Qual coluna pesquisar
@@ -83,7 +83,7 @@ class profilePictureController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", error: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
         }
     }
 
@@ -112,9 +112,9 @@ class profilePictureController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", error: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
         }
     }
 }
 
-module.exports = profilePictureController;
+module.exports = UserDataPictureController;

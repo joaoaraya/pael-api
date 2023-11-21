@@ -21,7 +21,7 @@ class UserDataController {
             const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
 
             if (!userPresidente) {
-                return response.status(401).send({ response: "error", message: "Autenticação negada" });
+                return response.status(404).send({ response: "error", message: "Presidente ausente no sistema" });
             }
 
             // Verifica se o "id_cim" do usuário autenticado é o mesmo "id_cim" do usuario Presidente
@@ -32,7 +32,7 @@ class UserDataController {
             let userData = await UserData.query().select(columns).orderBy('nm_pessoa', 'asc').fetch();
 
             if (!userData) {
-                return response.status(401).send({ response: "error", message: "Autenticação negada" });
+                return response.status(404).send({ response: "error", message: "Dados de usuários não encontrados" });
             }
 
             // Se eu for o usuario com o cargo de Presidente
@@ -91,14 +91,14 @@ class UserDataController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", error: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
         }
     }
 
     /* Criar dados */
     async store({ request, response }) {
         try {
-            const data = request.only(["id_cim", "nm_pessoa", "ic_ativo", "ds_situacao", "id_loja", "nm_loja", "nr_cpf", "ds_email", "nr_celular", "nm_cargo", "dt_cargo_nomeacao", "id_cim_suplente", "nm_suplente", "ds_foto_url"]);
+            const data = request.only(["id_cim", "nm_pessoa", "ic_ativo", "ds_situacao", "id_loja", "nm_loja", "nr_cpf", "ds_email", "nr_celular", "nm_cargo", "id_cim_suplente", "nm_suplente", "ds_foto_url"]);
 
             const userData = await UserData.create(data);
 
@@ -110,7 +110,7 @@ class UserDataController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", error: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
         }
     }
 
@@ -138,7 +138,7 @@ class UserDataController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", error: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor", details: error });
         }
     }
 
@@ -178,7 +178,7 @@ class UserDataController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", error: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
         }
     }
 

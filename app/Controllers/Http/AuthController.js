@@ -24,7 +24,7 @@ class AuthController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", error: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
         }
     }
 
@@ -44,7 +44,7 @@ class AuthController {
         }
         catch (error) {
             console.error(error);
-            response.status(400).send({ response: "error", message: "Erro ao registrar usuário", error: error });
+            response.status(400).send({ response: "error", message: "Erro ao registrar usuário", datails: error });
         }
     }
 
@@ -67,7 +67,7 @@ class AuthController {
             return response.status(201).send({ response: "success", message: "Usuários registrados com sucesso" });
         } catch (error) {
             console.error(error);
-            response.status(400).send({ response: "error", message: "Erro ao registrar usuários", error: error });
+            response.status(400).send({ response: "error", message: "Erro ao registrar usuários", datails: error });
         }
     }
 }
