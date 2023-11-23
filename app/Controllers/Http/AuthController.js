@@ -49,7 +49,8 @@ class AuthController {
     }
 
     async multiRegister({ request, response }) {
-        const { users } = request.only(['users']); // Obtenha a matriz de usuários do JSON
+        // Obtenha a matriz de usuários do JSON
+        const { users } = request.only(['users']);
 
         try {
             for (const userData of users) {

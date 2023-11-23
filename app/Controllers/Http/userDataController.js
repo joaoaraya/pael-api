@@ -11,7 +11,7 @@ class UserDataController {
     /* Mostrar dados de todos os usuarios */
     async index({ response, auth }) {
         try {
-            const defaultColumns = ["ds_foto_url", "nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "dt_cargo_nomeacao", "ic_ativo", "ds_situacao"];
+            const defaultColumns = ["ds_foto_url", "nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao"];
             const selectedColumns = {
                 default: defaultColumns,
                 all: [...defaultColumns, "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"]
@@ -42,7 +42,7 @@ class UserDataController {
                     const userHistories = await UserHistory.query()
                         .select("nm_cargo", "dt_cargo_nomeacao", "dt_cargo_termino")
                         .where("id_cim", user.id_cim)
-                        .orderBy("dt_cargo_nomeacao", "desc")
+                        .orderBy("dt_cargo_termino", "desc")
                         .fetch();
 
                     if (userHistories) {
@@ -59,7 +59,6 @@ class UserDataController {
                             loja: user.nm_loja,
                             lojaNumero: user.id_loja,
                             cargo: user.nm_cargo,
-                            cargoNomeacao: user.dt_cargo_nomeacao,
                             ativo: user.ic_ativo,
                             situacao: user.ds_situacao,
                             cpf: user.nr_cpf,
@@ -81,7 +80,6 @@ class UserDataController {
                     loja: user.nm_loja,
                     lojaNumero: user.id_loja,
                     cargo: user.nm_cargo,
-                    cargoNomeacao: user.dt_cargo_nomeacao,
                     ativo: user.ic_ativo,
                     situacao: user.ds_situacao
                 }));
@@ -95,10 +93,10 @@ class UserDataController {
         }
     }
 
-    /* Criar dados */
+    /* Criar dados de usuarios */
     async store({ request, response }) {
         try {
-            const data = request.only(["id_cim", "nm_pessoa", "ic_ativo", "ds_situacao", "id_loja", "nm_loja", "nr_cpf", "ds_email", "nr_celular", "nm_cargo", "id_cim_suplente", "nm_suplente", "ds_foto_url"]);
+            const data = request.only(["id_cim", "nm_pessoa", "ic_ativo", "ds_situacao", "id_loja", "nm_loja", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente", "ds_foto_url"]);
 
             const userData = await UserData.create(data);
 
@@ -106,7 +104,7 @@ class UserDataController {
                 return userData;
             }
 
-            return response.status(200).send({ response: "error", message: "Não foi possivel cadastrar dados" });
+            return response.status(422).send({ response: "error", message: "Não foi possivel cadastrar dados" });
         }
         catch (error) {
             console.error(error);
@@ -114,7 +112,7 @@ class UserDataController {
         }
     }
 
-    /* Mostrar linha específica */
+    /* Mostrar linha específica (OLD) */
     async show({ params, auth, response }) {
         try {
             const tb_column = "id_cim"; // Qual coluna pesquisar
@@ -142,7 +140,7 @@ class UserDataController {
         }
     }
 
-    /* Atualizar dados específicos */
+    /* Atualizar dados específicos (OLD) */
     async update({ params, request, response, auth }) {
         try {
             const tb_column = "id_cim"; // Qual coluna pesquisar

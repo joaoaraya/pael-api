@@ -9,6 +9,7 @@ class TbUserHistorySchema extends Schema {
             table.increments('id')
             table.string('id_cim', 6).notNullable()
             table.string('nm_cargo', 50).notNullable()
+            table.boolean('ic_cargo_atual').notNullable()
             table.date('dt_cargo_nomeacao').notNullable()
             table.date('dt_cargo_termino').notNullable()
             table.timestamps()

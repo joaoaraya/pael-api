@@ -15,6 +15,8 @@ Route.group(() => {
     Route.get("comissao", "ComissaoController.index"); // Mostrar todas comissões
 
     Route.post("userdata/cargo/cim=:id_cim", "UserDataCargoController.store"); // Atribuir novo cargo
+    Route.put("userdata/cargo/end/cim=:id_cim", "UserDataCargoController.end"); // Remover cargo (atualiza o dado)
+    Route.put("userdata/cargo/presidente/cim=:id_cim", "UserDataCargoController.changePresidente"); // Atribuir cargo de Presidente para outro usuario
 
     Route.get("userdata/cargos", "UserDataCargoController.index"); // Mostrar todos cargos
 
