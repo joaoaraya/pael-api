@@ -1,7 +1,8 @@
 'use strict';
 
+// Sistema de criptografia
 const Hash = use('Hash');
-// Dados e funções para esta tabela
+// Dados e funções para estas tabelas
 const User = use('App/Models/User');
 const UserData = use('App/Models/UserData');
 const UserHistory = use('App/Models/UserHistory');
@@ -17,7 +18,7 @@ class UserDataController {
                 all: [...defaultColumns, "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"]
             };
 
-            // Me mostre dados do usuario com o 'nm_cargo' = Presidente
+            // Mostrar o "id_cim" do usuario com o "nm_cargo" = PRESIDENTE
             const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
 
             if (!userPresidente) {
@@ -93,18 +94,18 @@ class UserDataController {
         }
     }
 
-    /* Criar dados de usuarios */
+    /* Criar dados de um usuario */
     async store({ request, response }) {
         try {
             const data = request.only(["id_cim", "nm_pessoa", "ic_ativo", "ds_situacao", "id_loja", "nm_loja", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente", "ds_foto_url"]);
 
             const userData = await UserData.create(data);
 
-            if (userData) {
-                return userData;
+            if (!userData) {
+                return response.status(422).send({ response: "error", message: "Não foi possivel cadastrar dados" });
             }
 
-            return response.status(422).send({ response: "error", message: "Não foi possivel cadastrar dados" });
+            return response.status(200).send({ response: "sucess", message: "Dados cadastrados com sucesso", details: userData });
         }
         catch (error) {
             console.error(error);
@@ -112,23 +113,73 @@ class UserDataController {
         }
     }
 
-    /* Mostrar linha específica (OLD) */
+    /* Mostrar dados de um usuario */
     async show({ params, auth, response }) {
         try {
-            const tb_column = "id_cim"; // Qual coluna pesquisar
-            const selectedColumns = ["nm_pessoa", "nr_cpf", "ds_email", "nr_celular", "ds_foto_url"]; // Quais colunas mosrtar
+            //--- Processo para saber se o usuario é o mesmo que o autenticado ---//
 
-            const user = await User.query().where(tb_column, params.id_cim).first(); // Pesquisar id_cim na tabela de logins
-            const userData = await UserData.query().where(tb_column, params.id_cim).select(selectedColumns).first(); // pesquisar o mesmo id_cim na tabela de dados dos usuários
+            // Pesquisar "id_cim" na tabela de usuarios
+            const user = await User.query().where("id_cim", params.id_cim).first();
 
             if (!user) {
                 return response.status(404).send({ response: "error", message: "Usuário não encontrado" });
             }
+            // Verificar se o "id_cim" do usuário autenticado é o mesmo quem está tentando visualizar o perfil
+            const isUser = auth.user.id_cim === user.id_cim;
 
-            // Verifica se o usuário autenticado é o mesmo que está tentando visualizar o perfil
-            if (auth.user.id_cim === user.id_cim) {
-                // Mostrar colunas selecinadas no resultado
-                return userData;
+            //--- Processo para saber se o usuario autenticado é presidente ---//
+
+            // Mostrar o "id_cim" do usuario com o "nm_cargo" = PRESIDENTE
+            const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
+
+            if (!userPresidente) {
+                return response.status(404).send({ response: "error", message: "Presidente ausente no sistema" });
+            }
+            // Verificar se o "id_cim" do usuário autenticado é o mesmo "id_cim" do usuario Presidente
+            const isUserPresidente = auth.user.id_cim === userPresidente.id_cim;
+
+            if (isUser || isUserPresidente) {
+                // Quais colunas mostrar
+                const selectedColumns = ["ds_foto_url", "nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"];
+                let userData = await UserData.query().select(selectedColumns).where("id_cim", params.id_cim).first();
+
+                if (!userData) {
+                    return response.status(404).send({ response: "error", message: "Dados do usuário não encontrados" });
+                }
+
+                // Adicionar o histórico de cargos para o usuario
+                const userHistories = await UserHistory.query()
+                    .select("nm_cargo", "dt_cargo_nomeacao", "dt_cargo_termino")
+                    .where("id_cim", params.id_cim)
+                    .orderBy("dt_cargo_termino", "desc")
+                    .fetch();
+
+                let cargos = [];
+
+                if (userHistories) {
+                    cargos = userHistories.toJSON().map(cargo => ({
+                        nome: cargo.nm_cargo,
+                        dataNomeacao: cargo.dt_cargo_nomeacao,
+                        dataTermino: cargo.dt_cargo_termino
+                    }));
+                }
+
+                return {
+                    fotoURL: userData.ds_foto_url,
+                    nome: userData.nm_pessoa,
+                    cim: userData.id_cim,
+                    loja: userData.nm_loja,
+                    lojaNumero: userData.id_loja,
+                    cargo: userData.nm_cargo,
+                    ativo: userData.ic_ativo,
+                    situacao: userData.ds_situacao,
+                    cpf: userData.nr_cpf,
+                    email: userData.ds_email,
+                    celular: userData.nr_celular,
+                    cimSuplente: userData.id_cim_suplente,
+                    nomeSuplente: userData.nm_suplente,
+                    cargos: cargos
+                }
             }
             else {
                 return response.status(403).send({ response: "error", message: "Permição negada" });
@@ -140,7 +191,7 @@ class UserDataController {
         }
     }
 
-    /* Atualizar dados específicos (OLD) */
+    /* Atualizar dados de um usuario (OLD + FAZER) */
     async update({ params, request, response, auth }) {
         try {
             const tb_column = "id_cim"; // Qual coluna pesquisar
@@ -180,9 +231,8 @@ class UserDataController {
         }
     }
 
-    /* Deletar dados */
-    async destroy({ params, request, response }) {
-
+    /* Desativar usuario (FAZER) */
+    async disable({ params, request, response }) {
     }
 }
 

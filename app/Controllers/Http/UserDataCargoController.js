@@ -1,9 +1,8 @@
 'use strict';
 
-const Hash = use('Hash');
+// Funções especificas do SQL
 const Database = use('Database');
-// Dados e funções para esta tabela
-const User = use('App/Models/User');
+// Dados e funções para estas tabelas
 const UserData = use('App/Models/UserData');
 const UserHistory = use('App/Models/UserHistory');
 
@@ -36,7 +35,7 @@ class UserDataCargoController {
     /* Atribuir novo cargo ao usuario */
     async store({ params, request, response, auth }) {
         try {
-            // Mostrar dados do usuario com o 'nm_cargo' = Presidente
+            // Mostrar o "id_cim" do usuario com o "nm_cargo" = PRESIDENTE
             const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
 
             if (!userPresidente) {
@@ -93,15 +92,10 @@ class UserDataCargoController {
         }
     }
 
-    /* Mostrar cargo e histórico de um usuario */
-    async show({ params, auth, response }) {
-
-    }
-
     /* Atribuir o cargo de Presidente para outro usuario */
     async changePresidente({ params, response, auth }) {
         try {
-            // Mostrar dados do usuario com o 'nm_cargo' = Presidente
+            // Mostrar o "id_cim" do usuario com o "nm_cargo" = PRESIDENTE
             const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
 
             if (!userPresidente) {
@@ -168,7 +162,7 @@ class UserDataCargoController {
     /* Finalizar um cargo*/
     async end({ params, response, auth }) {
         try {
-            // Mostrar dados do usuario com o 'nm_cargo' = Presidente
+            // Mostrar o "id_cim" do usuario com o "nm_cargo" = PRESIDENTE
             const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
 
             if (!userPresidente) {
