@@ -12,7 +12,7 @@ class UserDataController {
     /* Mostrar dados de todos os usuarios */
     async index({ response, auth }) {
         try {
-            const defaultColumns = ["ds_foto_url", "nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao"];
+            const defaultColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao"];
             const selectedColumns = {
                 default: defaultColumns,
                 all: [...defaultColumns, "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"]
@@ -54,7 +54,6 @@ class UserDataController {
                         }));
 
                         return {
-                            fotoURL: user.ds_foto_url,
                             nome: user.nm_pessoa,
                             cim: user.id_cim,
                             loja: user.nm_loja,
@@ -75,7 +74,6 @@ class UserDataController {
             // Se eu for o usuario comum
             else {
                 userData = userData.rows.map(user => ({
-                    fotoURL: user.ds_foto_url,
                     nome: user.nm_pessoa,
                     cim: user.id_cim,
                     loja: user.nm_loja,
@@ -97,7 +95,7 @@ class UserDataController {
     /* Criar dados de um usuario */
     async store({ request, response }) {
         try {
-            const data = request.only(["id_cim", "nm_pessoa", "ic_ativo", "ds_situacao", "id_loja", "nm_loja", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente", "ds_foto_url"]);
+            const data = request.only(["id_cim", "nm_pessoa", "ic_ativo", "ds_situacao", "id_loja", "nm_loja", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente", "nm_foto_file"]);
 
             const userData = await UserData.create(data);
 
@@ -140,7 +138,7 @@ class UserDataController {
 
             if (isUser || isUserPresidente) {
                 // Quais colunas mostrar
-                const selectedColumns = ["ds_foto_url", "nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"];
+                const selectedColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"];
                 let userData = await UserData.query().select(selectedColumns).where("id_cim", params.id_cim).first();
 
                 if (!userData) {
@@ -165,7 +163,6 @@ class UserDataController {
                 }
 
                 return {
-                    fotoURL: userData.ds_foto_url,
                     nome: userData.nm_pessoa,
                     cim: userData.id_cim,
                     loja: userData.nm_loja,

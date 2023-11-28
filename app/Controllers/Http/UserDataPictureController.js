@@ -61,7 +61,7 @@ class UserDataPictureController {
                         ]);
 
                         // Atualizar nome da imagem no banco de dados
-                        await UserData.query().where(tb_column, params.id_cim).update({ ds_foto_url: imageName });
+                        await UserData.query().where(tb_column, params.id_cim).update({ nm_foto_file: imageName });
 
                         // Apagar arquivo original (liberar espaço)
                         await Drive.delete(fullImagePath + imageName);
@@ -78,7 +78,6 @@ class UserDataPictureController {
             }
             else {
                 return response.status(403).send({ response: "error", message: "Permição negada" });
-
             }
         }
         catch (error) {
@@ -97,7 +96,7 @@ class UserDataPictureController {
             }
 
             const imagePath = `uploads/userdata/user_cim_${params.id_cim}/profile_picture/`;
-            const imageName = params.size + '_' + userData.ds_foto_url;
+            const imageName = params.size + '_' + userData.nm_foto_file;
             const fullImagePath = Helpers.tmpPath(imagePath + imageName);
 
             // Verifique se o arquivo existe

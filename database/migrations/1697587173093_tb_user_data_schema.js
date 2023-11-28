@@ -17,10 +17,9 @@ class TbUserDataSchema extends Schema {
             table.string('ds_email', 255).nullable()
             table.string('nr_celular', 15).nullable()
             table.string('nm_cargo', 50).nullable()
-            table.date('dt_cargo_nomeacao').nullable()
             table.string('id_cim_suplente', 6).notNullable()
             table.string('nm_suplente', 64).notNullable()
-            table.string('ds_foto_url', 255).nullable()
+            table.string('nm_foto_file', 255).nullable()
             table.timestamps()
         })
     }

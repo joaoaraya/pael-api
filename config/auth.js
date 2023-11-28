@@ -77,7 +77,7 @@ module.exports = {
         password: user_password,
         options: {
             secret: Env.get('APP_KEY'),
-            expiresIn: '2h', // (Opcional) Tempo de expiração do token
+            expiresIn: '8h', // (Opcional) Tempo de expiração do token
         },
     },
 
