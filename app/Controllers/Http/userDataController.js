@@ -162,7 +162,7 @@ class UserDataController {
                     }));
                 }
 
-                return {
+                const data = {
                     nome: userData.nm_pessoa,
                     cim: userData.id_cim,
                     loja: userData.nm_loja,
@@ -177,6 +177,8 @@ class UserDataController {
                     nomeSuplente: userData.nm_suplente,
                     cargos: cargos
                 }
+
+                return response.status(200).send(data);
             }
             else {
                 return response.status(403).send({ response: "error", message: "Permição negada" });

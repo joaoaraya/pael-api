@@ -22,6 +22,8 @@ Route.group(() => {
     Route.put("userdata/picture/cim=:id_cim", "UserDataPictureController.upload"); // Atualizar foto de perfil
 
     Route.get("comissao", "ComissaoController.index"); // Mostrar todas comissões
+    Route.get("comissao/id=:id_comissao", "ComissaoController.show"); // Mostrar dados de uma comissão
+    Route.put("comissao/id=:id_comissao", "ComissaoController.update"); // Atualizar comissão
     Route.post("comissao", "ComissaoController.store"); // Criar comissão
     Route.post("comissao/id=:id_comissao", "ComissaoController.addUser"); // Adicionar membros
 }).middleware(['auth']);
