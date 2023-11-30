@@ -5,30 +5,33 @@ const Route = use('Route');
 Route.post("user/login", "AuthController.login"); // Logar usuario
 Route.post("user/register", "AuthController.register"); // Cadastrar usuario
 
-Route.get("userdata/picture/:size/cim=:id_cim", "UserDataPictureController.show"); // Mostrar foto de perfil
+Route.get("user/:id_cim/picture/:size", "UserDataPictureController.show"); // Mostrar foto de perfil
 
 // Grupo de rotas protegidas que exigem autenticação JWT
 Route.group(() => {
-    Route.get("userdata", "UserDataController.index"); // Mostrar dados de todos usuarios
-    Route.post("userdata", "UserDataController.store"); // Criar dados para usuarios
+    Route.get("users", "UserDataController.index"); // Mostrar dados de todos usuarios
+    Route.post("user", "UserDataController.store"); // Criar dados do usuario
 
-    Route.get("userdata/cargos", "UserDataCargoController.index"); // Mostrar todos cargos
-    Route.post("userdata/cargo/cim=:id_cim", "UserDataCargoController.store"); // Atribuir novo cargo
-    Route.put("userdata/cargo/end/cim=:id_cim", "UserDataCargoController.end"); // Finalizar um cargo
-    Route.put("userdata/cargo/presidente/cim=:id_cim", "UserDataCargoController.changePresidente"); // Atribuir cargo de Presidente para outro usuario
+    Route.get("users/cargos", "UserDataCargoController.index"); // Mostrar todos os cargos
+    Route.post("user/:id_cim/cargo", "UserDataCargoController.store"); // Atribuir novo cargo
+    Route.put("user/:id_cim/cargo=end", "UserDataCargoController.end"); // Finalizar um cargo
+    Route.put("user/:id_cim/cargo=presidente", "UserDataCargoController.changePresidente"); // Atribuir cargo de Presidente para outro usuário
 
-    Route.get("userdata/cim=:id_cim", "UserDataController.show"); // Ver dados específicos de usuarios
-    Route.put("userdata/cim=:id_cim", "UserDataController.update"); // Atualizar dados específicos de usuarios
-    Route.put("userdata/picture/cim=:id_cim", "UserDataPictureController.upload"); // Atualizar foto de perfil
+    Route.get("user/:id_cim", "UserDataController.show"); // Mostrar dados de um usuario
+    Route.put("user/:id_cim", "UserDataController.update"); // Atualizar dados de um usuario
+    Route.put("user/:id_cim/picture", "UserDataPictureController.upload"); // Atualizar foto de perfil
 
-    Route.get("comissao", "ComissaoController.index"); // Mostrar todas comissões
-    Route.get("comissao/id=:id_comissao", "ComissaoController.show"); // Mostrar dados de uma comissão
-    Route.put("comissao/id=:id_comissao", "ComissaoController.update"); // Atualizar comissão
+    Route.get("comissoes", "ComissaoController.index"); // Mostrar todas comissões
+    Route.get("comissao/:id_comissao", "ComissaoController.show"); // Mostrar dados de uma comissão
+    Route.put("comissao/:id_comissao", "ComissaoController.update"); // Atualizar comissão
     Route.post("comissao", "ComissaoController.store"); // Criar comissão
-    Route.post("comissao/id=:id_comissao", "ComissaoController.addUser"); // Adicionar membros
+
+    Route.post("comissao/:id_comissao", "ComissaoController.addUser"); // Adicionar membro na comissão
+    Route.delete("comissao/:id_comissao/cim=:id_cim", "ComissaoController.destroyUser"); // Remover membro da comissão
+
 }).middleware(['auth']);
 
 Route.get('/', () => ({ status: "online" }))
 
 /* Testes */
-//Route.post("user/register/many", "AuthController.registerMany"); // Cadastrar muitos usuarios
+//Route.post("users/register", "AuthController.registerMany"); // Cadastrar muitos usuarios

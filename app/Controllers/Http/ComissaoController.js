@@ -336,7 +336,63 @@ class ComissaoController {
 
     /* Remover usuário da comissão */
     async destroyUser({ params, auth, response }) {
+        try {
+            //--- Processo para saber se o usuario autenticado é Presidente da comissão ---//
 
+            // Pesquisar "id_cim" na tabela de usuarios
+            const userPresidenteComissao = await ComissaoUsers.query()
+                .where("id_comissao", params.id_comissao)
+                .where("ic_presidente", 1)
+                .first();
+
+            // Verificar se o "id_cim" do usuário autenticado é o mesmo "id_cim" do usuario Presidente da Comissão (se houver um)
+            const isUserPresidenteComissao = userPresidenteComissao ?
+                auth.user.id_cim === userPresidenteComissao.id_cim : false;
+
+
+            //--- Processo para saber se o usuario autenticado é presidente ---//
+
+            // Mostrar o "id_cim" do usuario com o "nm_cargo" = PRESIDENTE
+            const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
+
+            if (!userPresidente) {
+                return response.status(404).send({ response: "error", message: "Presidente ausente no sistema" });
+            }
+            // Verificar se o "id_cim" do usuário autenticado é o mesmo "id_cim" do usuario Presidente
+            const isUserPresidente = auth.user.id_cim === userPresidente.id_cim;
+
+
+            if (isUserPresidenteComissao || isUserPresidente) {
+                // O usuário "id_cim" existe?
+                const user = await User.query().where("id_cim", params.id_cim).first();
+
+                if (!user) {
+                    return response.status(404).send({ response: "error", message: "Usuário não encontrado" });
+                }
+
+                // Procurar usuario "id_cim" em alguma comissão
+                const comissaoUser = await ComissaoUsers.query().where("id_cim", params.id_cim).first();
+
+                if (!comissaoUser) {
+                    return response.status(404).send({ response: "error", message: "Usuário não encontrado em nenhuma comissão" });
+                }
+
+                // Remover usuario "id_cim" da comissão
+                const comissaoRemoveUser = await comissaoUser.delete();
+
+                if (!comissaoRemoveUser) {
+                    return response.status(422).send({ response: "error", message: "Não foi possível remover usuário da comissão" });
+                }
+
+                return response.status(200).send({ response: "sucess", message: "Usuário removido da comissão", details: comissaoRemoveUser });
+            }
+
+            return response.status(403).send({ response: "error", message: "Permição negada! Ação exclusiva do Presidente" });
+        }
+        catch (error) {
+            console.error(error);
+            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+        }
     }
 
     /* Nomear usuário Presidente da comissão */
