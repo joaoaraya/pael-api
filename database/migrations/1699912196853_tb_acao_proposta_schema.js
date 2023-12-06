@@ -7,8 +7,8 @@ class TbAcaoPropostaSchema extends Schema {
     up() {
         this.create('tb_acao_proposta', (table) => {
             table.increments('id')
-            table.string('id_acao').notNullable()
-            table.string('id_tipo').notNullable()
+            table.uuid('id_acao').notNullable()
+            table.string('nm_tipo').notNullable()
             table.string('ds_proposta').notNullable()
             table.boolean('ic_aceitar_emenda').notNullable()
             table.string('ds_alteracao').nullable()

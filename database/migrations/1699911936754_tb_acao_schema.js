@@ -6,7 +6,7 @@ const Schema = use('Schema')
 class TbAcaoSchema extends Schema {
     up() {
         this.create('tb_acao', (table) => {
-            table.increments('id')
+            table.uuid('id').primary()
             table.boolean('ic_ativo').notNullable()
             table.string('nm_tipo', 32).notNullable()
             table.string('ds_status_atual', 32).notNullable()

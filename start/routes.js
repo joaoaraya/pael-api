@@ -31,7 +31,7 @@ Route.group(() => {
 
 }).middleware(['auth']);
 
-Route.get('/', () => ({ status: "online" }))
+Route.get('/', () => ({ status: "online" }));
 
 /* Testes */
 //Route.post("users/register", "AuthController.registerMany"); // Cadastrar muitos usuarios

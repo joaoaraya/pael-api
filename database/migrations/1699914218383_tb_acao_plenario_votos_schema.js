@@ -7,7 +7,7 @@ class TbAcaoPlenarioVotosSchema extends Schema {
     up() {
         this.create('tb_acao_plenario_votos', (table) => {
             table.increments('id')
-            table.string('id_acao').notNullable().unique()
+            table.uuid('id_acao').notNullable().unique()
             table.integer('nr_votos_a_favor').notNullable()
             table.integer('nr_votos_contra').notNullable()
             table.integer('nr_votos_abstencao').notNullable()

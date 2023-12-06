@@ -7,7 +7,7 @@ class TbAcaoAssinaturasSchema extends Schema {
     up() {
         this.create('tb_acao_assinaturas', (table) => {
             table.increments('id')
-            table.string('id_acao').notNullable()
+            table.uuid('id_acao').notNullable()
             table.string('id_cim', 6).notNullable()
             table.timestamps()
         })
