@@ -100,7 +100,7 @@ class UserDataController {
             const userData = await UserData.create(data);
 
             if (!userData) {
-                return response.status(422).send({ response: "error", message: "Não foi possivel cadastrar dados" });
+                return response.status(422).send({ response: "error", message: "Não foi possível cadastrar dados" });
             }
 
             return response.status(200).send({ response: "sucess", message: "Dados cadastrados com sucesso", details: userData });

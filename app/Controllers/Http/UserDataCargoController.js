@@ -78,7 +78,7 @@ class UserDataCargoController {
                 const userHistory = await UserHistory.create(dataHistory);
 
                 if (!userCargo && !userHistory) {
-                    return response.status(422).send({ response: "error", message: "Não foi possivel atribuir o cargo ao usuário" });
+                    return response.status(422).send({ response: "error", message: "Não foi possível atribuir o cargo ao usuário" });
                 }
 
                 return response.status(200).send({ response: "sucess", message: "Novo cargo atribuído", details: [userCargo, UserHistory] });

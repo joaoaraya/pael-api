@@ -28,6 +28,28 @@ Route.group(() => {
 
     Route.post("comissao/:id_comissao", "ComissaoController.addUser"); // Adicionar membro na comissão
     Route.delete("comissao/:id_comissao/cim=:id_cim", "ComissaoController.destroyUser"); // Remover membro da comissão
+    //Route.put("comissao/:id_comissao/cargo=presidente", "UserDataCargoController.addPresidente"); // Atribuir cargo de Presidente para um membro
+
+    Route.get("acoes/:filtro", "AcaoController."); // Mostrar todas ações (todas/ ativas/ concluidas/ aprovadas/ reprovadas)
+    Route.get("acao/:id_acao", "AcaoController."); // Mostrar uma ação
+    Route.post("acao/tipo=:nm_tipo", "AcaoController.store"); // Criar um tipo de ação
+    Route.post("acao/:id_acao/doc", "AcaoController."); // Criar um documento anexo para uma ação já criada
+    //Route.put("acao/:id_acao", "AcaoController."); // Atualizar qualquer dado ou status de uma ação
+    Route.delete("acao/:id_acao", "AcaoController."); // Excluir uma ação do sistema e suas dependências
+
+    // IDEIA put: acao/:id_acao/status=:ds_status_atual -> autor, redacao, pauta, comissao, plenario, concluido / autor. analise
+
+
+    // Outras rotas: 
+    // - Criar/atualizar/excluir docs publicos
+
+    // - Checar senhas (se o usuario precisar digitar a senha como confirmação)
+    // - Checar se sou o presidente do sistema (retorna true/false)
+    // - Checar se sou presidente de uma comissão especifica (retorna true/false)
+
+    // - Trocar um ID_CIM no banco de dados todo (inclusive em fotos e rotas de imagens)
+    // - Login para um usuario suporte + acesso total a ele
+    // - Redefinição de senhas (em caso de emergencia)
 
 }).middleware(['auth']);
 

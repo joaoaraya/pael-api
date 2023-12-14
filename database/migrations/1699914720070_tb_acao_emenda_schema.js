@@ -9,7 +9,7 @@ class TbAcaoEmendaSchema extends Schema {
             table.increments('id')
             table.uuid('id_acao').notNullable()
             table.uuid('id_acao_da_proposta').notNullable()
-            table.string('id_tipo').notNullable()
+            table.string('nm_tipo').notNullable()
             table.string('ds_artigo').notNullable()
             table.string('ds_proposta').notNullable()
             table.string('ds_justificativa').notNullable()
