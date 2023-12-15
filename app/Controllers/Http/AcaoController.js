@@ -1,12 +1,6 @@
 'use strict';
 
-// Sistema de criptografia
-const Hash = use('Hash');
-// Dados e funções para estas tabelas
-const User = use('App/Models/User');
-const UserData = use('App/Models/UserData');
-const UserHistory = use('App/Models/UserHistory');
-
+const { v4: newUuid } = require('uuid');
 const Acao = use('App/Models/Acoes/Acao');
 const AcaoProposta = use('App/Models/Acoes/AcaoProposta');
 const AcaoEmenda = use('App/Models/Acoes/AcaoEmenda');
@@ -14,8 +8,12 @@ const AcaoLicenca = use('App/Models/Acoes/AcaoLicenca');
 const AcaoRenuncia = use('App/Models/Acoes/AcaoRenuncia');
 
 
-// Sistema de UUID
-const { v4: newUuid } = require('uuid');
+// Descartar?
+const Hash = use('Hash'); // Criptografia
+const User = use('App/Models/User');
+const UserData = use('App/Models/UserData');
+const UserHistory = use('App/Models/UserHistory');
+
 
 class AcaoController {
 
@@ -147,7 +145,7 @@ class AcaoController {
             if (acaoTipo === "emenda") {
                 data.ememnda = {
                     id_acao: uuid,
-                    id_acao_da_proposta: request.input("idAcaoDaProposta"),
+                    id_acao_da_proposta: request.input("idProposta"),
                     nm_tipo: request.input("tipo"),
                     ds_artigo: request.input("textoArtigo"),
                     ds_proposta: request.input("textoProposta"),

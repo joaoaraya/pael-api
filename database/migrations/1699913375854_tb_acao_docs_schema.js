@@ -9,7 +9,6 @@ class TbAcaoDocsSchema extends Schema {
             table.increments('id')
             table.uuid('id_acao').notNullable()
             table.string('nm_doc', 64).notNullable()
-            table.string('ds_doc').nullable()
             table.string('nm_doc_file', 64).notNullable()
             table.timestamps()
         })

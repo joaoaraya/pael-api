@@ -2,10 +2,11 @@
 
 const Route = use('Route');
 
-Route.post("user/login", "AuthController.login"); // Logar usuario
 Route.post("user/register", "AuthController.register"); // Cadastrar usuario
+Route.post("user/login", "AuthController.login"); // Logar usuario
 
 Route.get("user/:id_cim/picture/:size", "UserDataPictureController.show"); // Mostrar foto de perfil
+Route.get("acao/:id_acao/doc/:nm_doc_file", "AcaoDocController.show"); // Mostrar documento de uma ação
 
 // Grupo de rotas protegidas que exigem autenticação JWT
 Route.group(() => {
@@ -27,21 +28,19 @@ Route.group(() => {
     Route.post("comissao", "ComissaoController.store"); // Criar comissão
 
     Route.post("comissao/:id_comissao", "ComissaoController.addUser"); // Adicionar membro na comissão
-    Route.delete("comissao/:id_comissao/cim=:id_cim", "ComissaoController.destroyUser"); // Remover membro da comissão
     //Route.put("comissao/:id_comissao/cargo=presidente", "UserDataCargoController.addPresidente"); // Atribuir cargo de Presidente para um membro
+    Route.delete("comissao/:id_comissao/cim=:id_cim", "ComissaoController.destroyUser"); // Remover membro da comissão
 
-    Route.get("acoes/:filtro", "AcaoController."); // Mostrar todas ações (todas/ ativas/ concluidas/ aprovadas/ reprovadas)
-    Route.get("acao/:id_acao", "AcaoController."); // Mostrar uma ação
+    //Route.get("acoes/:filtro", "AcaoController."); // Mostrar todas ações (todas/ ativas/ concluidas/ aprovadas/ reprovadas)
+    //Route.get("acao/:id_acao", "AcaoController."); // Mostrar uma ação
     Route.post("acao/tipo=:nm_tipo", "AcaoController.store"); // Criar um tipo de ação
-    Route.post("acao/:id_acao/doc", "AcaoController."); // Criar um documento anexo para uma ação já criada
-    //Route.put("acao/:id_acao", "AcaoController."); // Atualizar qualquer dado ou status de uma ação
-    Route.delete("acao/:id_acao", "AcaoController."); // Excluir uma ação do sistema e suas dependências
-
-    // IDEIA put: acao/:id_acao/status=:ds_status_atual -> autor, redacao, pauta, comissao, plenario, concluido / autor. analise
+    Route.post("acao/:id_acao/doc", "AcaoDocController.upload"); // Criar um documento anexo para uma ação já criada
+    //Route.put("acao/:id_acao/status=:ds_status_atual", "AcaoController."); // Cada tipo de ação é um envento diferente: autor, redacao, pauta, comissao, plenario, concluido / autor. analise
+    //Route.delete("acao/:id_acao", "AcaoController."); // Excluir uma ação do sistema e suas dependências
 
 
     // Outras rotas: 
-    // - Criar/atualizar/excluir docs publicos
+    // - Docs publicos: Criar/atualizar/excluir
 
     // - Checar senhas (se o usuario precisar digitar a senha como confirmação)
     // - Checar se sou o presidente do sistema (retorna true/false)

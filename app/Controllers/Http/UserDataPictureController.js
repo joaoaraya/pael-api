@@ -1,3 +1,5 @@
+'use strict';
+
 const Helpers = use('Helpers');
 const Drive = use('Drive');
 const User = use('App/Models/User');
