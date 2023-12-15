@@ -7,6 +7,12 @@ const AcaoEmenda = use('App/Models/Acoes/AcaoEmenda');
 const AcaoLicenca = use('App/Models/Acoes/AcaoLicenca');
 const AcaoRenuncia = use('App/Models/Acoes/AcaoRenuncia');
 
+const AcaoPropostaTipo = use('App/Models/Acoes/AcaoPropostaTipo');
+const AcaoAssinaturas = use('App/Models/Acoes/AcaoAssinaturas');
+const AcaoComissoesEncaminhadas = use('App/Models/Acoes/AcaoComissoesEncaminhadas');
+const AcaoPlenarioVotos = use('App/Models/Acoes/AcaoPlenarioVotos');
+const AcaoDocs = use('App/Models/Acoes/AcaoDocs');
+
 
 // Descartar?
 const Hash = use('Hash'); // Criptografia
@@ -17,7 +23,7 @@ const UserHistory = use('App/Models/UserHistory');
 
 class AcaoController {
 
-    /* Mostrar dados de todos os usuarios */
+    /* Mostrar todas ações com filtros */
     async index({ response, auth }) {
         try {
             const defaultColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao"];
@@ -97,6 +103,123 @@ class AcaoController {
         catch (error) {
             console.error(error);
             return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+        }
+    }
+
+    /* Mostrar uma ação */
+    async show({ params, response }) {
+        try {
+            // O ID da ação existe?
+            const acao = await Acao.query().where("id", params.id_acao).first();
+
+            if (!acao) {
+                return response.status(404).send({ response: "error", message: "Ação inválida" });
+            }
+
+            let data = {
+                id: acao.id,
+                ativo: acao.ic_ativo === 1,
+                tipo: acao.nm_tipo,
+                statusAtual: acao.ds_status_atual,
+                statusFinal: acao.ds_status_final ?? "",
+                cimAutor: acao.id_cim_autor,
+                dataDeCriacao: acao.created_at,
+                dataDeAtualizacao: acao.updated_at,
+            }
+
+            // Qual o tipo da ação?
+            const acaoTipo = acao.nm_tipo;
+
+
+            // --- Ação de Proposta --- 
+            if (acaoTipo === "proposta") {
+                // A proposta existe?
+                const acaoProposta = await AcaoProposta.query().where("id_acao", acao.id).first();
+
+                if (!acaoProposta) {
+                    return response.status(404).send({ response: "error", message: "Proposta ausente" });
+                }
+
+                // Buscar dados de cada tabela pelo ID da ação
+                const acaoPropostaTipo = await AcaoPropostaTipo.query().where("nm_tipo", acaoProposta.nm_tipo).first();
+                const acaoAssinaturas = await AcaoAssinaturas.query().where("id_acao", acao.id).fetch();
+                const acaoComissoesEncaminhadas = await AcaoComissoesEncaminhadas.query().where("id_acao", acao.id).fetch();
+                const acaoPlenarioVotos = await AcaoPlenarioVotos.query().where("id_acao", acao.id).first();
+                const acaoDocs = await AcaoDocs.query().where("id_acao", acao.id).fetch();
+                const acaoEmenda = await AcaoEmenda.query().select("id_acao").where("id_acao_da_proposta", acao.id).fetch();
+
+                // Caso for encontrado dados em cada tabela, inseri-los em objetos
+                data.titulo = acaoProposta.nm_tipo;
+
+                let conteudoProposta = {
+                    propostaTexto: acaoProposta.ds_proposta,
+                    alteracoes: acaoProposta.ds_alteracao ?? ""
+                }
+
+                if (acaoPropostaTipo) {
+                    conteudoProposta.info = {
+                        titulo: `${acaoPropostaTipo.nm_tipo} (${acaoPropostaTipo.ds_lei}):`,
+                        descricao: acaoPropostaTipo.ds_tipo
+                    }
+                    conteudoProposta.assinaturasNecessarias = acaoPropostaTipo.nr_assinaturas_necessarias
+                }
+
+                if (acaoAssinaturas) {
+                    /// fazer -> para cada id_cim encontrado pesquisar na tabela userdata e obeter somente :
+                    // Nome
+                    // Cim + nome
+                    //conteudoProposta.assinaturas = []
+                }
+
+                if (acaoComissoesEncaminhadas) {
+                    /// fazer -> para cada id_comissao encontrado pesquisar na tabela comissoes e obeter somente :
+                    // Nome
+                    // Id, nome e parecer
+                    //conteudoProposta.comissoesEncaminhadas = []
+                }
+
+                if (acaoPlenarioVotos) {
+                    conteudoProposta.plenarioVotos = {
+                        aFavor: acaoPlenarioVotos.nr_votos_a_favor,
+                        contra: acaoPlenarioVotos.nr_votos_contra,
+                        abstencao: acaoPlenarioVotos.nr_votos_abstencao
+                    }
+                }
+
+                if (acaoDocs) {
+                    /// fazer -> para cada id_acao encontrado obeter somente :
+                    // titulo + nomeArquivo
+                    //conteudoProposta.anexos = []
+                }
+
+                if (acaoEmenda) {
+                    /// fazer -> para cada id_acao_da_proposta encontrado pesquisar na tabela Acao e obeter somente :
+                    // id, ativo e statusFinal
+                    //conteudoProposta.emendasVinculadas = []
+                }
+
+                // Após adicionar todos os dados ao "conteudoProposta", inseri-lo ao objeto data
+                data.conteudoProposta = conteudoProposta;
+            }
+
+
+            // --- Ação de Emenda --- 
+
+
+            // --- Ação de Pedidos --- 
+            if (["licenca", "renuncia"].includes(acaoTipo)) {
+                // Ações restritas para o autor e o presidente
+
+                // Pedido de Liceça 
+
+                // Pedido de Renúncia
+            }
+
+            return response.status(200).send(data);
+        }
+        catch (error) {
+            console.error(error);
+            return response.status(500).send({ response: "error", message: "Erro no servidor", details: error });
         }
     }
 
@@ -222,86 +345,7 @@ class AcaoController {
         }
     }
 
-    /* Mostrar dados de um usuario */
-    async show({ params, auth, response }) {
-        try {
-            //--- Processo para saber se o usuario é o mesmo que o autenticado ---//
-
-            // Pesquisar "id_cim" na tabela de usuarios
-            const user = await User.query().where("id_cim", params.id_cim).first();
-
-            if (!user) {
-                return response.status(404).send({ response: "error", message: "Usuário não encontrado" });
-            }
-            // Verificar se o "id_cim" do usuário autenticado é o mesmo quem está tentando visualizar o perfil
-            const isUser = auth.user.id_cim === user.id_cim;
-
-            //--- Processo para saber se o usuario autenticado é presidente ---//
-
-            // Mostrar o "id_cim" do usuario com o "nm_cargo" = PRESIDENTE
-            const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
-
-            if (!userPresidente) {
-                return response.status(404).send({ response: "error", message: "Presidente ausente no sistema" });
-            }
-            // Verificar se o "id_cim" do usuário autenticado é o mesmo "id_cim" do usuario Presidente
-            const isUserPresidente = auth.user.id_cim === userPresidente.id_cim;
-
-            if (isUser || isUserPresidente) {
-                // Quais colunas mostrar
-                const selectedColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"];
-                let userData = await UserData.query().select(selectedColumns).where("id_cim", params.id_cim).first();
-
-                if (!userData) {
-                    return response.status(404).send({ response: "error", message: "Dados do usuário não encontrados" });
-                }
-
-                // Adicionar o histórico de cargos para o usuario
-                const userHistories = await UserHistory.query()
-                    .select("nm_cargo", "dt_cargo_nomeacao", "dt_cargo_termino")
-                    .where("id_cim", params.id_cim)
-                    .orderBy("dt_cargo_termino", "desc")
-                    .fetch();
-
-                let cargos = [];
-
-                if (userHistories) {
-                    cargos = userHistories.toJSON().map(cargo => ({
-                        nome: cargo.nm_cargo,
-                        dataNomeacao: cargo.dt_cargo_nomeacao,
-                        dataTermino: cargo.dt_cargo_termino
-                    }));
-                }
-
-                const data = {
-                    nome: userData.nm_pessoa,
-                    cim: userData.id_cim,
-                    loja: userData.nm_loja,
-                    lojaNumero: userData.id_loja,
-                    cargo: userData.nm_cargo,
-                    ativo: userData.ic_ativo,
-                    situacao: userData.ds_situacao,
-                    cpf: userData.nr_cpf,
-                    email: userData.ds_email,
-                    celular: userData.nr_celular,
-                    cimSuplente: userData.id_cim_suplente,
-                    nomeSuplente: userData.nm_suplente,
-                    cargos: cargos
-                }
-
-                return response.status(200).send(data);
-            }
-            else {
-                return response.status(403).send({ response: "error", message: "Permição negada" });
-            }
-        }
-        catch (error) {
-            console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", details: error });
-        }
-    }
-
-    /* Atualizar dados de um usuario (OLD + FAZER) */
+    /* Atualizar dados de um usuario  */
     async update({ params, request, response, auth }) {
         try {
             const tb_column = "id_cim"; // Qual coluna pesquisar
@@ -341,7 +385,7 @@ class AcaoController {
         }
     }
 
-    /* Desativar usuario (FAZER) */
+    /* Desativar usuario */
     async disable({ params, request, response }) {
     }
 }

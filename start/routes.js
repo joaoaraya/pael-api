@@ -32,11 +32,11 @@ Route.group(() => {
     Route.delete("comissao/:id_comissao/cim=:id_cim", "ComissaoController.destroyUser"); // Remover membro da comissão
 
     //Route.get("acoes/:filtro", "AcaoController."); // Mostrar todas ações (todas/ ativas/ concluidas/ aprovadas/ reprovadas)
-    //Route.get("acao/:id_acao", "AcaoController."); // Mostrar uma ação
+    Route.get("acao/:id_acao", "AcaoController.show"); // Mostrar uma ação
     Route.post("acao/tipo=:nm_tipo", "AcaoController.store"); // Criar um tipo de ação
     Route.post("acao/:id_acao/doc", "AcaoDocController.upload"); // Criar um documento anexo para uma ação já criada
     //Route.put("acao/:id_acao/status=:ds_status_atual", "AcaoController."); // Cada tipo de ação é um envento diferente: autor, redacao, pauta, comissao, plenario, concluido / autor. analise
-    //Route.delete("acao/:id_acao", "AcaoController."); // Excluir uma ação do sistema e suas dependências
+    //Route.delete("acao/:id_acao", "AcaoController."); // Excluir uma ação do sistema e suas dependências (docs tbm)
 
 
     // Outras rotas: 
