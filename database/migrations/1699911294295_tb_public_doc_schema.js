@@ -8,7 +8,7 @@ class TbPublicDocSchema extends Schema {
         this.create('tb_public_doc', (table) => {
             table.increments('id')
             table.string('nm_doc', 64).notNullable()
-            table.string('ds_doc').nullable()
+            table.text('ds_doc').nullable()
             table.string('nm_doc_file', 64).notNullable()
             table.timestamps()
         })

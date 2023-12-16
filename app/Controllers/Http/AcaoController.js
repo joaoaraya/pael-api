@@ -1,6 +1,7 @@
 'use strict';
 
 const { v4: newUuid } = require('uuid');
+const { checkIsSameUser, checkIsUserPresidente } = require('../../Functions/RestricaoDeAcessos');
 const Acao = use('App/Models/Acoes/Acao');
 const AcaoProposta = use('App/Models/Acoes/AcaoProposta');
 const AcaoEmenda = use('App/Models/Acoes/AcaoEmenda');
@@ -8,11 +9,13 @@ const AcaoLicenca = use('App/Models/Acoes/AcaoLicenca');
 const AcaoRenuncia = use('App/Models/Acoes/AcaoRenuncia');
 
 const AcaoPropostaTipo = use('App/Models/Acoes/AcaoPropostaTipo');
+const AcaoEmendaTipo = use('App/Models/Acoes/AcaoEmendaTipo');
 const AcaoAssinaturas = use('App/Models/Acoes/AcaoAssinaturas');
 const AcaoComissoesEncaminhadas = use('App/Models/Acoes/AcaoComissoesEncaminhadas');
 const AcaoPlenarioVotos = use('App/Models/Acoes/AcaoPlenarioVotos');
 const AcaoDocs = use('App/Models/Acoes/AcaoDocs');
 
+const Comissao = use('App/Models/Comissao');
 
 // Descartar?
 const Hash = use('Hash'); // Criptografia
@@ -23,7 +26,7 @@ const UserHistory = use('App/Models/UserHistory');
 
 class AcaoController {
 
-    /* Mostrar todas ações com filtros */
+    /* ------Mostrar todas ações com filtros */
     async index({ response, auth }) {
         try {
             const defaultColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao"];
@@ -107,7 +110,7 @@ class AcaoController {
     }
 
     /* Mostrar uma ação */
-    async show({ params, response }) {
+    async show({ auth, params, response }) {
         try {
             // O ID da ação existe?
             const acao = await Acao.query().where("id", params.id_acao).first();
@@ -144,15 +147,15 @@ class AcaoController {
                 const acaoPropostaTipo = await AcaoPropostaTipo.query().where("nm_tipo", acaoProposta.nm_tipo).first();
                 const acaoAssinaturas = await AcaoAssinaturas.query().where("id_acao", acao.id).fetch();
                 const acaoComissoesEncaminhadas = await AcaoComissoesEncaminhadas.query().where("id_acao", acao.id).fetch();
+                const acaoEmenda = await AcaoEmenda.query().select("id_acao").where("id_acao_da_proposta", acao.id).fetch();
                 const acaoPlenarioVotos = await AcaoPlenarioVotos.query().where("id_acao", acao.id).first();
                 const acaoDocs = await AcaoDocs.query().where("id_acao", acao.id).fetch();
-                const acaoEmenda = await AcaoEmenda.query().select("id_acao").where("id_acao_da_proposta", acao.id).fetch();
 
                 // Caso for encontrado dados em cada tabela, inseri-los em objetos
                 data.titulo = acaoProposta.nm_tipo;
 
                 let conteudoProposta = {
-                    propostaTexto: acaoProposta.ds_proposta,
+                    textoProposta: acaoProposta.ds_proposta,
                     alteracoes: acaoProposta.ds_alteracao ?? ""
                 }
 
@@ -161,21 +164,57 @@ class AcaoController {
                         titulo: `${acaoPropostaTipo.nm_tipo} (${acaoPropostaTipo.ds_lei}):`,
                         descricao: acaoPropostaTipo.ds_tipo
                     }
-                    conteudoProposta.assinaturasNecessarias = acaoPropostaTipo.nr_assinaturas_necessarias
+                    conteudoProposta.assinaturasNecessarias = acaoPropostaTipo.nr_assinaturas_necessarias;
                 }
 
                 if (acaoAssinaturas) {
-                    /// fazer -> para cada id_cim encontrado pesquisar na tabela userdata e obeter somente :
-                    // Nome
-                    // Cim + nome
-                    //conteudoProposta.assinaturas = []
+                    // Para cada 'id_cim' encontrado na tabela, buscar o nome desse 'id_cim' na tabela userData
+                    const assinaturas = await Promise.all(acaoAssinaturas.toJSON().map(async (assinante) => {
+                        const user = await UserData.query().select("nm_pessoa").where("id_cim", assinante.id_cim).first();
+
+                        return {
+                            cim: assinante.id_cim,
+                            nome: user.nm_pessoa
+                        }
+                    }));
+
+                    if (assinaturas.length) {
+                        conteudoProposta.assinaturas = assinaturas;
+                    }
                 }
 
                 if (acaoComissoesEncaminhadas) {
-                    /// fazer -> para cada id_comissao encontrado pesquisar na tabela comissoes e obeter somente :
-                    // Nome
-                    // Id, nome e parecer
-                    //conteudoProposta.comissoesEncaminhadas = []
+                    // Para cada 'id_comissao' encontrado na tabela, buscar nome dessa 'id_comissao' na tabela comissao
+                    const comissoesEncaminhadas = await Promise.all(acaoComissoesEncaminhadas.toJSON().map(async (comissaoEncaminhada) => {
+                        const comissao = await Comissao.query().select("nm_comissao").where("id", comissaoEncaminhada.id_cim).first();
+
+                        return {
+                            id: comissaoEncaminhada.id,
+                            nome: comissao.nm_comissao,
+                            parecer: comissaoEncaminhada.parecer ?? ""
+                        }
+                    }));
+
+                    if (comissoesEncaminhadas.length) {
+                        conteudoProposta.comissoesEncaminhadas = comissoesEncaminhadas;
+                    }
+                }
+
+                if (acaoEmenda) {
+                    // Para cada 'id_acao_da_proposta' encontrado na tabela, buscar dados de cada emenda 'id_acao' na tabela acao
+                    const emendasVinculadas = await Promise.all(acaoEmenda.toJSON().map(async (emendaVinculada) => {
+                        const acao = await Acao.query().where("id", emendaVinculada.id_acao).first();
+
+                        return {
+                            id: emendaVinculada.id_acao,
+                            ativo: acao.ic_ativo === 1,
+                            statusFinal: acao.ds_status_final ?? ""
+                        }
+                    }));
+
+                    if (conteudoProposta.length) {
+                        conteudoProposta.emendasVinculadas = emendasVinculadas;
+                    }
                 }
 
                 if (acaoPlenarioVotos) {
@@ -187,32 +226,120 @@ class AcaoController {
                 }
 
                 if (acaoDocs) {
-                    /// fazer -> para cada id_acao encontrado obeter somente :
-                    // titulo + nomeArquivo
-                    //conteudoProposta.anexos = []
+                    // Para cada 'id_acao' encontrado na tabela, agrupar em array os dados de todos os anexos
+                    const anexos = acaoDocs.toJSON().map((anexo) => ({
+                        titulo: anexo.nm_doc,
+                        nomeArquivo: anexo.nm_doc_file
+                    }));
+
+                    if (anexos.length) {
+                        conteudoProposta.anexos = anexos;
+                    }
                 }
 
-                if (acaoEmenda) {
-                    /// fazer -> para cada id_acao_da_proposta encontrado pesquisar na tabela Acao e obeter somente :
-                    // id, ativo e statusFinal
-                    //conteudoProposta.emendasVinculadas = []
-                }
-
-                // Após adicionar todos os dados ao "conteudoProposta", inseri-lo ao objeto data
+                // Após adicionar todos os dados ao 'conteudoProposta', inseri-lo no objeto 'data'
                 data.conteudoProposta = conteudoProposta;
             }
 
 
             // --- Ação de Emenda --- 
+            if (acaoTipo === "emenda") {
+                // A emenda existe?
+                const acaoEmenda = await AcaoEmenda.query().where("id_acao", acao.id).first();
+
+                if (!acaoEmenda) {
+                    return response.status(404).send({ response: "error", message: "Emenda ausente" });
+                }
+
+                // Buscar dados de cada tabela pelo ID da ação
+                const acaoEmendaTipo = await AcaoEmendaTipo.query().where("nm_tipo", acaoEmenda.nm_tipo).first();
+                const acaoComissoesEncaminhadas = await AcaoComissoesEncaminhadas.query().where("id_acao", acao.id).fetch();
+                const acaoPlenarioVotos = await AcaoPlenarioVotos.query().where("id_acao", acao.id).first();
+
+                // Caso for encontrado dados em cada tabela, inseri-los em objetos
+                data.titulo = "emenda a projetos"
+
+                let conteudoEmenda = {
+                    idPropostaVinculada: acaoEmenda.id_acao_da_proposta,
+                    textoArtigo: acaoEmenda.ds_artigo,
+                    textoProposta: acaoEmenda.ds_proposta,
+                    textoJustificativa: acaoEmenda.ds_justificativa,
+                    alteracoes: acaoEmenda.ds_alteracao ?? ""
+                }
+
+                if (acaoEmendaTipo) {
+                    conteudoEmenda.info = {
+                        titulo: `${acaoEmendaTipo.nm_tipo}:`,
+                        descricao: acaoEmendaTipo.ds_tipo
+                    }
+                }
+
+                if (acaoComissoesEncaminhadas) {
+                    // Para cada 'id_comissao' encontrado na tabela, buscar nome dessa 'id_comissao' na tabela comissao
+                    const comissoesEncaminhadas = await Promise.all(acaoComissoesEncaminhadas.toJSON().map(async (comissaoEncaminhada) => {
+                        const comissao = await Comissao.query().select("nm_comissao").where("id", comissaoEncaminhada.id_cim).first();
+
+                        return {
+                            id: comissaoEncaminhada.id,
+                            nome: comissao.nm_comissao,
+                            parecer: comissaoEncaminhada.parecer ?? ""
+                        }
+                    }));
+
+                    if (comissoesEncaminhadas.length) {
+                        conteudoEmenda.comissoesEncaminhadas = comissoesEncaminhadas;
+                    }
+                }
+
+                if (acaoPlenarioVotos) {
+                    conteudoEmenda.plenarioVotos = {
+                        aFavor: acaoPlenarioVotos.nr_votos_a_favor,
+                        contra: acaoPlenarioVotos.nr_votos_contra,
+                        abstencao: acaoPlenarioVotos.nr_votos_abstencao
+                    }
+                }
+
+                // Após adicionar todos os dados ao 'conteudoEmenda', inseri-lo no objeto 'data'
+                data.conteudoEmenda = conteudoEmenda;
+            }
 
 
             // --- Ação de Pedidos --- 
             if (["licenca", "renuncia"].includes(acaoTipo)) {
-                // Ações restritas para o autor e o presidente
+                // O usuário logado é o autor da ação ou Presidente?
+                const isUser = await checkIsSameUser(acao.id_cim_autor, auth, response);
+                const isUserPresidente = await checkIsUserPresidente(auth, response);
 
-                // Pedido de Liceça 
+                if (!isUser && !isUserPresidente) {
+                    return response.status(403).send({ response: "error", message: "Permição negada" });
+                }
+
+                // Pedido de Licença 
+                if (acaoTipo === "licenca") {
+                    // O pedido existe?
+                    const acaoLicenca = await AcaoLicenca.query().where("id_acao", acao.id).first();
+
+                    if (!acaoLicenca) {
+                        return response.status(404).send({ response: "error", message: "Pedido de licença ausente" });
+                    }
+
+                    data.conteudoLicenca = {
+                        motivo: acaoLicenca.ds_motivo,
+                        diasAfastamento: acaoLicenca.nr_dias_afastamento
+                    }
+                }
 
                 // Pedido de Renúncia
+                if (acaoTipo === "renuncia") {
+                    // O pedido existe?
+                    const acaoRenuncia = await AcaoRenuncia.query().where("id_acao", acao.id).first();
+
+                    if (!acaoRenuncia) {
+                        return response.status(404).send({ response: "error", message: "Pedido de renúncia ausente" });
+                    }
+
+                    data.conteudoRenuncia = { textoFormal: acaoRenuncia.ds_motivo }
+                }
             }
 
             return response.status(200).send(data);
@@ -345,7 +472,7 @@ class AcaoController {
         }
     }
 
-    /* Atualizar dados de um usuario  */
+    /* -----atualizar dados de um usuario  */
     async update({ params, request, response, auth }) {
         try {
             const tb_column = "id_cim"; // Qual coluna pesquisar
@@ -385,7 +512,7 @@ class AcaoController {
         }
     }
 
-    /* Desativar usuario */
+    /* -----Desativar usuario */
     async disable({ params, request, response }) {
     }
 }

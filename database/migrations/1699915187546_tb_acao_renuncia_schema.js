@@ -8,7 +8,7 @@ class TbAcaoRenunciaSchema extends Schema {
         this.create('tb_acao_renuncia', (table) => {
             table.increments('id')
             table.uuid('id_acao').notNullable()
-            table.string('ds_motivo').notNullable()
+            table.text('ds_motivo').notNullable()
             table.timestamps()
         })
     }

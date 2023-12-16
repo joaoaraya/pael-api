@@ -1,5 +1,6 @@
 'use strict';
 
+const { checkIsSameUser, checkIsUserPresidente } = require('../../Functions/RestricaoDeAcessos');
 // Sistema de criptografia
 const Hash = use('Hash');
 // Dados e funções para estas tabelas
@@ -10,7 +11,7 @@ const UserHistory = use('App/Models/UserHistory');
 class UserDataController {
 
     /* Mostrar dados de todos os usuarios */
-    async index({ response, auth }) {
+    async index({ auth, response }) {
         try {
             const defaultColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao"];
             const selectedColumns = {
@@ -18,15 +19,8 @@ class UserDataController {
                 all: [...defaultColumns, "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"]
             };
 
-            // Mostrar o "id_cim" do usuario com o "nm_cargo" = PRESIDENTE
-            const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
-
-            if (!userPresidente) {
-                return response.status(404).send({ response: "error", message: "Presidente ausente no sistema" });
-            }
-
-            // Verifica se o "id_cim" do usuário autenticado é o mesmo "id_cim" do usuario Presidente
-            const isUserPresidente = auth.user.id_cim === userPresidente.id_cim;
+            // O usuário logado é o Presidente?
+            const isUserPresidente = await checkIsUserPresidente(auth, response);
 
             // Quantas colunas mostrar? Mais para o Presidente / Menos para o usuario comum
             let columns = isUserPresidente ? selectedColumns.all : selectedColumns.default;
@@ -93,10 +87,16 @@ class UserDataController {
     }
 
     /* Criar dados de um usuario */
-    async store({ request, response }) {
+    async store({ auth, request, response }) {
         try {
-            const data = request.only(["id_cim", "nm_pessoa", "ic_ativo", "ds_situacao", "id_loja", "nm_loja", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente", "nm_foto_file"]);
+            // O usuário logado é o Presidente?
+            const isUserPresidente = await checkIsUserPresidente(auth, response);
 
+            if (!isUserPresidente) {
+                return response.status(403).send({ response: "error", message: "Permição negada" });
+            }
+
+            const data = request.only(["id_cim", "nm_pessoa", "ic_ativo", "ds_situacao", "id_loja", "nm_loja", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"]);
             const userData = await UserData.create(data);
 
             if (!userData) {
@@ -114,75 +114,56 @@ class UserDataController {
     /* Mostrar dados de um usuario */
     async show({ params, auth, response }) {
         try {
-            //--- Processo para saber se o usuario é o mesmo que o autenticado ---//
+            // O usuário logado é o dono do perfil ou Presidente?
+            const isUser = await checkIsSameUser(params.id_cim, auth, response);
+            const isUserPresidente = await checkIsUserPresidente(auth, response);
 
-            // Pesquisar "id_cim" na tabela de usuarios
-            const user = await User.query().where("id_cim", params.id_cim).first();
-
-            if (!user) {
-                return response.status(404).send({ response: "error", message: "Usuário não encontrado" });
-            }
-            // Verificar se o "id_cim" do usuário autenticado é o mesmo quem está tentando visualizar o perfil
-            const isUser = auth.user.id_cim === user.id_cim;
-
-            //--- Processo para saber se o usuario autenticado é presidente ---//
-
-            // Mostrar o "id_cim" do usuario com o "nm_cargo" = PRESIDENTE
-            const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
-
-            if (!userPresidente) {
-                return response.status(404).send({ response: "error", message: "Presidente ausente no sistema" });
-            }
-            // Verificar se o "id_cim" do usuário autenticado é o mesmo "id_cim" do usuario Presidente
-            const isUserPresidente = auth.user.id_cim === userPresidente.id_cim;
-
-            if (isUser || isUserPresidente) {
-                // Quais colunas mostrar
-                const selectedColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"];
-                let userData = await UserData.query().select(selectedColumns).where("id_cim", params.id_cim).first();
-
-                if (!userData) {
-                    return response.status(404).send({ response: "error", message: "Dados do usuário não encontrados" });
-                }
-
-                // Adicionar o histórico de cargos para o usuario
-                const userHistories = await UserHistory.query()
-                    .select("nm_cargo", "dt_cargo_nomeacao", "dt_cargo_termino")
-                    .where("id_cim", params.id_cim)
-                    .orderBy("dt_cargo_termino", "desc")
-                    .fetch();
-
-                let cargos = [];
-
-                if (userHistories) {
-                    cargos = userHistories.toJSON().map(cargo => ({
-                        nome: cargo.nm_cargo,
-                        dataNomeacao: cargo.dt_cargo_nomeacao,
-                        dataTermino: cargo.dt_cargo_termino
-                    }));
-                }
-
-                const data = {
-                    nome: userData.nm_pessoa,
-                    cim: userData.id_cim,
-                    loja: userData.nm_loja,
-                    lojaNumero: userData.id_loja,
-                    cargo: userData.nm_cargo,
-                    ativo: userData.ic_ativo,
-                    situacao: userData.ds_situacao,
-                    cpf: userData.nr_cpf,
-                    email: userData.ds_email,
-                    celular: userData.nr_celular,
-                    cimSuplente: userData.id_cim_suplente,
-                    nomeSuplente: userData.nm_suplente,
-                    cargos: cargos
-                }
-
-                return response.status(200).send(data);
-            }
-            else {
+            if (!isUser && !isUserPresidente) {
                 return response.status(403).send({ response: "error", message: "Permição negada" });
             }
+
+            // Quais colunas mostrar
+            const selectedColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"];
+            let userData = await UserData.query().select(selectedColumns).where("id_cim", params.id_cim).first();
+
+            if (!userData) {
+                return response.status(404).send({ response: "error", message: "Dados do usuário não encontrados" });
+            }
+
+            // Adicionar o histórico de cargos para o usuario
+            const userHistories = await UserHistory.query()
+                .select("nm_cargo", "dt_cargo_nomeacao", "dt_cargo_termino")
+                .where("id_cim", params.id_cim)
+                .orderBy("dt_cargo_termino", "desc")
+                .fetch();
+
+            let cargos = [];
+
+            if (userHistories) {
+                cargos = userHistories.toJSON().map(cargo => ({
+                    nome: cargo.nm_cargo,
+                    dataNomeacao: cargo.dt_cargo_nomeacao,
+                    dataTermino: cargo.dt_cargo_termino
+                }));
+            }
+
+            const data = {
+                nome: userData.nm_pessoa,
+                cim: userData.id_cim,
+                loja: userData.nm_loja,
+                lojaNumero: userData.id_loja,
+                cargo: userData.nm_cargo,
+                ativo: userData.ic_ativo,
+                situacao: userData.ds_situacao,
+                cpf: userData.nr_cpf,
+                email: userData.ds_email,
+                celular: userData.nr_celular,
+                cimSuplente: userData.id_cim_suplente,
+                nomeSuplente: userData.nm_suplente,
+                cargos: cargos
+            }
+
+            return response.status(200).send(data);
         }
         catch (error) {
             console.error(error);
@@ -190,39 +171,35 @@ class UserDataController {
         }
     }
 
-    /* Atualizar dados de um usuario (OLD + FAZER) */
+    /* Atualizar dados de um usuario */
     async update({ params, request, response, auth }) {
         try {
+            // O usuário logado é o dono do perfil ou Presidente?
+            const isUser = await checkIsSameUser(params.id_cim, auth, response);
+            const isUserPresidente = await checkIsUserPresidente(auth, response);
+
+            if (!isUser && !isUserPresidente) {
+                return response.status(403).send({ response: "error", message: "Permição negada" });
+            }
+
             const tb_column = "id_cim"; // Qual coluna pesquisar
             const columnsData = request.only(["nm_pessoa", "nr_cpf", "ds_email", "nr_celular"]); // Quais colunas mosrtar
             const { ds_password } = request.only(["ds_password"]);
 
-            const user = await User.query().where(tb_column, params.id_cim).first();
             const userData = await UserData.query().where(tb_column, params.id_cim).first();
 
-            if (!user) {
-                return response.status(404).send({ response: "error", message: "Usuário não encontrado" });
+            // Atualize os dados do usuário
+            if (ds_password) {
+                // Se uma nova senha for fornecida, faça o hash da senha
+                const hashedPassword = await Hash.make(ds_password);
+                await User.query().where(tb_column, params.id_cim).update({ ds_password: hashedPassword });
             }
 
-            // Verifica se o usuário autenticado é o mesmo que está tentando atualizar o perfil
-            if (auth.user.id_cim === user.id_cim) {
-
-                // Atualize os dados do usuário
-                if (ds_password) {
-                    // Se uma nova senha for fornecida, faça o hash da senha
-                    const hashedPassword = await Hash.make(ds_password);
-                    await User.query().where(tb_column, params.id_cim).update({ ds_password: hashedPassword });
-                }
-
-                if (userData) {
-                    await UserData.query().where(tb_column, params.id_cim).update(columnsData);
-                }
-
-                return response.status(200).send({ response: "sucess", message: "Dados atualizados" });
+            if (userData) {
+                await UserData.query().where(tb_column, params.id_cim).update(columnsData);
             }
-            else {
-                return response.status(403).send({ response: "error", message: "Permição negada" });
-            }
+
+            return response.status(200).send({ response: "sucess", message: "Dados atualizados" });
         }
         catch (error) {
             console.error(error);
