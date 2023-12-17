@@ -112,7 +112,7 @@ class AcaoController {
         }
     }
 
-    /* Mostrar todas as ações do usuário */
+    /* Mostrar todas ações de um usuario */
     async indexUserOnly({ params, response, auth }) {
         /// Mostrar minhas ações (as que eu sou autor)
         /// Mostrar ações que denpendem de mim (autor, presidente, presidente da comissao)
