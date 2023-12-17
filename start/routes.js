@@ -31,7 +31,8 @@ Route.group(() => {
     //Route.put("comissao/:id_comissao/cargo=presidente", "UserDataCargoController.addPresidente"); // Atribuir cargo de Presidente para um membro
     Route.delete("comissao/:id_comissao/cim=:id_cim", "ComissaoController.destroyUser"); // Remover membro da comissão
 
-    //Route.get("acoes/:filtro", "AcaoController."); // Mostrar todas ações (todas/ ativas/ concluidas/ aprovadas/ reprovadas)
+    Route.get("acoes/status=:ds_status_atual", "AcaoController.index"); // Mostrar todas as ações com filtros
+    //Route.get("acoes/user=:id_cim", "AcaoController.indexUserOnly"); // Mostrar todas ações de um usuario
     Route.get("acao/:id_acao", "AcaoController.show"); // Mostrar uma ação
     Route.post("acao/tipo=:nm_tipo", "AcaoController.store"); // Criar um tipo de ação
     Route.post("acao/:id_acao/doc", "AcaoDocController.upload"); // Criar um documento anexo para uma ação já criada

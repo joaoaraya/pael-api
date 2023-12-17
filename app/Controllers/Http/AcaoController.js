@@ -26,87 +26,96 @@ const UserHistory = use('App/Models/UserHistory');
 
 class AcaoController {
 
-    /* ------Mostrar todas ações com filtros */
-    async index({ response, auth }) {
+    /* Mostrar todas as ações com filtros */
+    async index({ params, response, auth }) {
         try {
-            const defaultColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao"];
-            const selectedColumns = {
-                default: defaultColumns,
-                all: [...defaultColumns, "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"]
-            };
+            const acaoStatusAtual = params.ds_status_atual;
 
-            // Mostrar o "id_cim" do usuario com o "nm_cargo" = PRESIDENTE
-            const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
-
-            if (!userPresidente) {
-                return response.status(404).send({ response: "error", message: "Presidente ausente no sistema" });
+            // Status existe?
+            if (!["pendente", "redacao", "pauta", "comissao", "plenario", "concluido"].includes(acaoStatusAtual)) {
+                return response.status(400).send({ response: "error", message: "Filtro inválido" });
             }
 
-            // Verifica se o "id_cim" do usuário autenticado é o mesmo "id_cim" do usuario Presidente
-            const isUserPresidente = auth.user.id_cim === userPresidente.id_cim;
+            // Mostrar todas ações em ordem de ultima atualização
+            const acoes = await Acao.query().orderBy('updated_at', 'desc').fetch();
 
-            // Quantas colunas mostrar? Mais para o Presidente / Menos para o usuario comum
-            let columns = isUserPresidente ? selectedColumns.all : selectedColumns.default;
-            let userData = await UserData.query().select(columns).orderBy('nm_pessoa', 'asc').fetch();
-
-            if (!userData) {
-                return response.status(404).send({ response: "error", message: "Dados de usuários não encontrados" });
+            if (!acoes) {
+                return response.status(404).send({ response: "warning", message: "Nenhuma ação encontrada" });
             }
 
-            // Se eu for o usuario com o cargo de Presidente
-            if (isUserPresidente) {
-                // Adicionar histórico de cargos para cada usuario listado
-                userData = await Promise.all(userData.rows.map(async (user) => {
-                    const userHistories = await UserHistory.query()
-                        .select("nm_cargo", "dt_cargo_nomeacao", "dt_cargo_termino")
-                        .where("id_cim", user.id_cim)
-                        .orderBy("dt_cargo_termino", "desc")
-                        .fetch();
+            let data = [];
 
-                    if (userHistories) {
-                        const cargos = userHistories.toJSON().map(cargo => ({
-                            nome: cargo.nm_cargo,
-                            dataNomeacao: cargo.dt_cargo_nomeacao,
-                            dataTermino: cargo.dt_cargo_termino
-                        }));
+            const acoesCompletas = await Promise.all(acoes.toJSON().map(async (acao) => {
+                // Obter dados do autor de cada ação
+                const user = await UserData.query().select("nm_pessoa").where("id_cim", acao.id_cim_autor).first();
 
-                        return {
-                            nome: user.nm_pessoa,
-                            cim: user.id_cim,
-                            loja: user.nm_loja,
-                            lojaNumero: user.id_loja,
-                            cargo: user.nm_cargo,
-                            ativo: user.ic_ativo,
-                            situacao: user.ds_situacao,
-                            cpf: user.nr_cpf,
-                            email: user.ds_email,
-                            celular: user.nr_celular,
-                            cimSuplente: user.id_cim_suplente,
-                            nomeSuplente: user.nm_suplente,
-                            cargos: cargos
-                        }
-                    }
-                }));
+                const acaoAutor = {
+                    cim: acao.id_cim_autor,
+                    nome: user ? user.nm_pessoa : "AUTOR"
+                }
+
+                // Obter titulo do tipo de cada ação
+                let acaoTitulo = "Ação";
+
+                if (acao.nm_tipo === "proposta") {
+                    const acaoProposta = await AcaoProposta.query().where("id_acao", acao.id).first();
+                    acaoTitulo = acaoProposta.nm_tipo;
+                }
+
+                if (acao.nm_tipo === "emenda") {
+                    acaoTitulo = "emenda a projeto";
+                }
+
+                if (acao.nm_tipo === "licenca") {
+                    acaoTitulo = "pedido de licença";
+                }
+
+                if (acao.nm_tipo === "renuncia") {
+                    acaoTitulo = "pedido de renúncia";
+                }
+
+                // O usuário logado é o autor da ação ou Presidente?
+                const isUser = await checkIsSameUser(acao.id_cim_autor, auth, response);
+                const isUserPresidente = await checkIsUserPresidente(auth, response);
+
+                // Adicionar ação na lista se obedecer os filtros
+                if (acao.ds_status_atual === acaoStatusAtual &&
+                    (
+                        (["proposta", "emenda"].includes(acao.nm_tipo)) ||
+                        (["licenca", "renuncia"].includes(acao.nm_tipo) && (isUser || isUserPresidente))
+                    )) {
+                    data.push({
+                        id: acao.id,
+                        ativo: acao.ic_ativo === 1,
+                        tipo: acao.nm_tipo,
+                        titulo: acaoTitulo,
+                        statusAtual: acao.ds_status_atual,
+                        statusFinal: acao.ds_status_final ?? "",
+                        dataDeAtualizacao: acao.updated_at,
+                        autor: acaoAutor
+                    });
+                }
+            }));
+
+            if (!acoesCompletas) {
+                return response.status(422).send({ response: "error", message: "Não foi possível listar ações" });
             }
-            // Se eu for o usuario comum
-            else {
-                userData = userData.rows.map(user => ({
-                    nome: user.nm_pessoa,
-                    cim: user.id_cim,
-                    loja: user.nm_loja,
-                    lojaNumero: user.id_loja,
-                    cargo: user.nm_cargo,
-                    ativo: user.ic_ativo,
-                    situacao: user.ds_situacao
-                }));
-            }
 
-            return userData;
+            // Organizar resultado por ultima atualização
+            data.sort((a, b) => new Date(b.dataDeAtualizacao) - new Date(a.dataDeAtualizacao));
+
+            return response.status(200).send(data);
         }
         catch (error) {
             console.error(error);
             return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
         }
+    }
+
+    /* Mostrar todas as ações do usuário */
+    async indexUserOnly({ params, response, auth }) {
+        /// Mostrar minhas ações (as que eu sou autor)
+        /// Mostrar ações que denpendem de mim (autor, presidente, presidente da comissao)
     }
 
     /* Mostrar uma ação */
@@ -316,7 +325,7 @@ class AcaoController {
 
                 // Pedido de Licença 
                 if (acaoTipo === "licenca") {
-                    // O pedido existe?
+                    // A ação existe?
                     const acaoLicenca = await AcaoLicenca.query().where("id_acao", acao.id).first();
 
                     if (!acaoLicenca) {
@@ -331,7 +340,7 @@ class AcaoController {
 
                 // Pedido de Renúncia
                 if (acaoTipo === "renuncia") {
-                    // O pedido existe?
+                    // A ação existe?
                     const acaoRenuncia = await AcaoRenuncia.query().where("id_acao", acao.id).first();
 
                     if (!acaoRenuncia) {
