@@ -1,20 +1,18 @@
 'use strict';
 
 const { v4: newUuid } = require('uuid');
-const { checkIsSameUser, checkIsUserPresidente } = require('../../Functions/RestricaoDeAcessos');
+const { checkIsSameUser, checkIsUserPresidente, checkIsUserPresidenteComissao } = require('../../Functions/RestricaoDeAcessos');
 const Acao = use('App/Models/Acoes/Acao');
 const AcaoProposta = use('App/Models/Acoes/AcaoProposta');
 const AcaoEmenda = use('App/Models/Acoes/AcaoEmenda');
 const AcaoLicenca = use('App/Models/Acoes/AcaoLicenca');
 const AcaoRenuncia = use('App/Models/Acoes/AcaoRenuncia');
-
 const AcaoPropostaTipo = use('App/Models/Acoes/AcaoPropostaTipo');
 const AcaoEmendaTipo = use('App/Models/Acoes/AcaoEmendaTipo');
 const AcaoAssinaturas = use('App/Models/Acoes/AcaoAssinaturas');
 const AcaoComissoesEncaminhadas = use('App/Models/Acoes/AcaoComissoesEncaminhadas');
 const AcaoPlenarioVotos = use('App/Models/Acoes/AcaoPlenarioVotos');
 const AcaoDocs = use('App/Models/Acoes/AcaoDocs');
-
 const Comissao = use('App/Models/Comissao');
 
 // Descartar?
@@ -27,7 +25,7 @@ const UserHistory = use('App/Models/UserHistory');
 class AcaoController {
 
     /* Mostrar todas as ações com filtros */
-    async index({ params, response, auth }) {
+    async index({ auth, params, response }) {
         try {
             const acaoStatusAtual = params.ds_status_atual;
 
@@ -113,7 +111,7 @@ class AcaoController {
     }
 
     /* Mostrar todas ações de um usuario */
-    async indexUserOnly({ params, response, auth }) {
+    async indexUserOnly({ auth, params, response }) {
         /// Mostrar minhas ações (as que eu sou autor)
         /// Mostrar ações que denpendem de mim (autor, presidente, presidente da comissao)
     }
@@ -360,7 +358,7 @@ class AcaoController {
     }
 
     /* Criar um tipo de Ação */
-    async store({ request, response, params, auth }) {
+    async store({ auth, params, request, response }) {
         try {
             const acaoTipo = params.nm_tipo;
             const uuid = newUuid();
@@ -415,7 +413,7 @@ class AcaoController {
                 const idProposta = await Acao.query().where("id", data.ememnda.id_acao_da_proposta).first();
 
                 if (!idProposta) {
-                    return response.status(404).send({ response: "error", message: "Proposta inválida" });
+                    return response.status(400).send({ response: "error", message: "Proposta inválida" });
                 }
 
                 // A proposta aceita emendas?
@@ -425,7 +423,7 @@ class AcaoController {
                     .first();
 
                 if (!propostaAceitaEmendas) {
-                    return response.status(404).send({ response: "error", message: "Proposta não aceita emendas" });
+                    return response.status(400).send({ response: "error", message: "Proposta não aceita emendas" });
                 }
 
                 await newAcaoTipo(data.ememnda, AcaoEmenda);
@@ -443,7 +441,7 @@ class AcaoController {
                     .first();
 
                 if (acaoPendente) {
-                    return response.status(404).send({ response: "error", message: "Pedido ainda pendente" });
+                    return response.status(422).send({ response: "error", message: "Pedido ainda pendente" });
                 }
 
                 // Mudar o status da ação para:
@@ -481,38 +479,183 @@ class AcaoController {
         }
     }
 
-    /* -----atualizar dados de um usuario  */
-    async update({ params, request, response, auth }) {
+    /* Atualizar dados e status de uma ação  */
+    async update({ auth, params, request, response }) {
         try {
-            const tb_column = "id_cim"; // Qual coluna pesquisar
-            const columnsData = request.only(["nm_pessoa", "nr_cpf", "ds_email", "nr_celular"]); // Quais colunas mosrtar
-            const { ds_password } = request.only(["ds_password"]);
+            // O ID da ação existe?
+            const acao = await Acao.query().where("id", params.id_acao).first();
 
-            const user = await User.query().where(tb_column, params.id_cim).first();
-            const userData = await UserData.query().where(tb_column, params.id_cim).first();
-
-            if (!user) {
-                return response.status(404).send({ response: "error", message: "Usuário não encontrado" });
+            if (!acao) {
+                return response.status(400).send({ response: "error", message: "Ação inválida" });
             }
 
-            // Verifica se o usuário autenticado é o mesmo que está tentando atualizar o perfil
-            if (auth.user.id_cim === user.id_cim) {
+            // O status existe?
+            const acaoStatus = params.new_status;
 
-                // Atualize os dados do usuário
-                if (ds_password) {
-                    // Se uma nova senha for fornecida, faça o hash da senha
-                    const hashedPassword = await Hash.make(ds_password);
-                    await User.query().where(tb_column, params.id_cim).update({ ds_password: hashedPassword });
-                }
-
-                if (userData) {
-                    await UserData.query().where(tb_column, params.id_cim).update(columnsData);
-                }
-
-                return response.status(200).send({ response: "sucess", message: "Dados atualizados" });
+            if (!["autor", "redacao", "pauta", "comissao", "plenario", "concluido"].includes(acaoStatus)) {
+                return response.status(400).send({ response: "error", message: "Status inválido" });
             }
-            else {
-                return response.status(403).send({ response: "error", message: "Permição negada" });
+
+            // Qual o status atual da ação?
+            const acaoStatusAtual = acao.ds_status_atual;
+
+            // O usuário logado é o autor da ação ou Presidente?
+            const isUser = await checkIsSameUser(acao.id_cim_autor, auth, response);
+            const isUserPresidente = await checkIsUserPresidente(auth, response);
+
+            // Qual é o tipo da ação?
+            const acaoTipo = acao.nm_tipo;
+
+
+            // --- Ação de Proposta --- 
+            if (acaoTipo === "proposta") {
+                // A proposta existe?
+                const acaoProposta = await AcaoProposta.query().where("id_acao", acao.id).first();
+
+                if (!acaoProposta) {
+                    return response.status(404).send({ response: "error", message: "Proposta ausente" });
+                }
+
+                // Enviar ajuste para o autor (Ação do Presidente)
+                if (acaoStatus === "autor") {
+                    // Só pode atualizar o status para "autor" se o atual for "redacao"
+                    if (acaoStatusAtual !== "redacao") {
+                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para o autor fora da redação" });
+                    }
+
+                    if (!isUserPresidente) {
+                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente" });
+                    }
+
+                    const data = {
+                        acao: {
+                            ds_status_atual: acaoStatus
+                        },
+                        proposta: {
+                            ds_alteracao: request.input("alteracao")
+                        }
+                    }
+
+                    await Acao.query().where("id", acao.id).update(data.acao);
+                    await AcaoProposta.query().where("id_acao", acao.id).update(data.proposta);
+
+                    return response.status(200).send({ response: "sucess", message: "Ação atualizada" });
+                }
+
+                // Enivar ação para redação ou análise do Presidente (Ação do Autor)
+                if (acaoStatus === "redacao") {
+                    // Só pode atualizar o status para "redacao" se o atual for "autor"
+                    if (acaoStatusAtual !== "autor") {
+                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para redação se não estiver com o autor" });
+                    }
+
+                    if (!isUser) {
+                        return response.status(403).send({ response: "error", message: "Ação exclusiva do autor" });
+                    }
+
+                    const data = {
+                        acao: {
+                            ds_status_atual: acaoStatus
+                        },
+                        proposta: {
+                            ds_proposta: request.input("texto")
+                        }
+                    }
+
+                    await Acao.query().where("id", acao.id).update(data.acao);
+                    await AcaoProposta.query().where("id_acao", acao.id).update(data.proposta);
+
+                    return response.status(200).send({ response: "sucess", message: "Ação atualizada" });
+                }
+
+                // Enviar ação para pauta para obter assinaturas dos deputados (Ação do Presidente)
+                if (acaoStatus === "pauta") {
+                    // Só pode atualizar o status para "pauta" se o atual for "redação" ou ele mesmo
+                    if (!["redacao", "pauta"].includes(acaoStatusAtual)) {
+                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para pauta se não estiver em redação" });
+                    }
+
+                    // Aprovar a ação de redação para pauta (Presidente)
+                    if (acaoStatusAtual === "redacao") {
+                        if (!isUserPresidente) {
+                            return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente" });
+                        }
+
+                        const data = {
+                            ds_status_atual: acaoStatus
+                        }
+
+                        await Acao.query().where("id", acao.id).update(data);
+                        return response.status(200).send({ response: "sucess", message: "Ação atualizada" });
+                    }
+
+                    // Registrar uma assinatura (Todos usuários exceto o autor)
+                    if (acaoStatusAtual === "pauta") {
+                        if (isUser) {
+                            return response.status(403).send({ response: "error", message: "O autor não pode assinar sua própria ação" });
+                        }
+
+                        // O usuário ja assinou?
+                        const assinatura = await AcaoAssinaturas.query()
+                            .where("id_acao", acao.id)
+                            .where("id_cim", auth.user.id_cim)
+                            .first();
+
+                        if (assinatura) {
+                            return response.status(403).send({ response: "error", message: "Assinatura já registrada" });
+                        }
+
+                        const data = {
+                            id_acao: acao.id,
+                            id_cim: auth.user.id_cim
+                        }
+
+                        await AcaoAssinaturas.create(data);
+                        return response.status(200).send({ response: "sucess", message: "Assinatura registrada" });
+                    }
+                }
+
+                // Enviar ação para uma ou mais comissões, para obter pareceres dos Presidentes das comissões (Ação do Presidente)
+                if (acaoStatus === "comissao") {
+                    // Só pode atualizar o status para "comissão" se o atual for "pauta" ou ele mesmo
+                    if (!["pauta", "comissao"].includes(acaoStatusAtual)) {
+                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para comissão se não estiver em pauta" });
+                    }
+
+                    // A ação tem o mínimo de assinaturas? 
+                    let assinaturas = 0;
+                    const acaoAssinaturas = await AcaoAssinaturas.query().where("id_acao", acao.id).fetch();
+                    await Promise.all(acaoAssinaturas.toJSON().map(() => {
+                        assinaturas++
+                    }));
+
+                    const acaoProposta = await AcaoProposta.query().where("id_acao", acao.id).first();
+                    const acaoPropostaTipo = await AcaoPropostaTipo.query().where("nm_tipo", acaoProposta.nm_tipo).first();
+                    const assinaturasNecessarias = acaoPropostaTipo.nr_assinaturas_necessarias;
+
+                    if (assinaturas < assinaturasNecessarias) {
+                        return response.status(400).send({ response: "error", message: "Quantidade de assinaturas abaixo do mínimo" });
+                    }
+
+                    // Sou o Presidente?
+                    if (!isUserPresidente) {
+                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente" });
+                    }
+
+                    /*
+                    const data = {
+                        acao: {
+                            ds_status_atual: acaoStatus
+                        },
+                        proposta: {
+                            ds_proposta: request.input("texto")
+                        }
+                    }
+
+                    await Acao.query().where("id", acao.id).update(data);
+                    return response.status(200).send({ response: "sucess", message: "Ação atualizada" });
+                        */
+                }
             }
         }
         catch (error) {

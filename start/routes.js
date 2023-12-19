@@ -19,7 +19,7 @@ Route.group(() => {
     Route.put("user/:id_cim/cargo=presidente", "UserDataCargoController.changePresidente"); // Atribuir cargo de Presidente para outro usuário
 
     Route.get("user/:id_cim", "UserDataController.show"); // Mostrar dados de um usuario
-    Route.put("user/:id_cim", "UserDataController.update"); // Atualizar dados de um usuario
+    //?Route.put("user/:id_cim", "UserDataController.update"); // Atualizar dados de um usuario
     Route.put("user/:id_cim/picture", "UserDataPictureController.upload"); // Atualizar foto de perfil
 
     Route.get("comissoes", "ComissaoController.index"); // Mostrar todas comissões
@@ -36,7 +36,7 @@ Route.group(() => {
     Route.get("acao/:id_acao", "AcaoController.show"); // Mostrar uma ação
     Route.post("acao/tipo=:nm_tipo", "AcaoController.store"); // Criar um tipo de ação
     Route.post("acao/:id_acao/doc", "AcaoDocController.upload"); // Criar um documento anexo para uma ação já criada
-    //Route.put("acao/:id_acao/status=:ds_status_atual", "AcaoController."); // Cada tipo de ação é um envento diferente: autor, redacao, pauta, comissao, plenario, concluido / autor. analise
+    Route.put("acao/:id_acao/status=:new_status", "AcaoController.update"); // Cada tipo de ação é um envento diferente: autor, redacao, pauta, comissao, plenario, concluido / autor. analise
     //Route.delete("acao/:id_acao", "AcaoController."); // Excluir uma ação do sistema e suas dependências (docs tbm)
 
 

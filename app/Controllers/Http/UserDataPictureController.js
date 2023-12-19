@@ -8,7 +8,7 @@ const UserData = use('App/Models/UserData');
 const Sharp = require('sharp');
 
 class UserDataPictureController {
-    async upload({ params, request, response, auth }) {
+    async upload({ auth, params, request, response }) {
         try {
             const tb_column = "id_cim"; // Qual coluna pesquisar
             const user = await User.query().where(tb_column, params.id_cim).first();

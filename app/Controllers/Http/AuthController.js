@@ -4,7 +4,7 @@ const User = use('App/Models/User');
 const Hash = use('Hash');
 
 class AuthController {
-    async login({ request, auth, response }) {
+    async login({ auth, request, response }) {
         try {
             const { id_cim, ds_password } = request.all();
 

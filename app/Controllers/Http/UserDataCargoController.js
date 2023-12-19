@@ -34,7 +34,7 @@ class UserDataCargoController {
     }
 
     /* Atribuír novo cargo ao usuário */
-    async store({ params, request, response, auth }) {
+    async store({ auth, params, request, response }) {
         try {
             // O usuário logado é o Presidente?
             const isUserPresidente = await checkIsUserPresidente(auth, response);
@@ -87,7 +87,7 @@ class UserDataCargoController {
     }
 
     /* Atribuir o cargo de Presidente para outro usuario */
-    async changePresidente({ params, response, auth }) {
+    async changePresidente({ auth, params, response }) {
         try {
             // O usuário logado é o Presidente?
             const isUserPresidente = await checkIsUserPresidente(auth, response);
@@ -147,7 +147,7 @@ class UserDataCargoController {
     }
 
     /* Finalizar um cargo*/
-    async end({ params, response, auth }) {
+    async end({ auth, params, response }) {
         try {
             // O usuário logado é o Presidente?
             const isUserPresidente = await checkIsUserPresidente(auth, response);

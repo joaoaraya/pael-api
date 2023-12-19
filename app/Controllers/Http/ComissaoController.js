@@ -116,7 +116,7 @@ class ComissaoController {
     }
 
     /* Criar comissão */
-    async store({ request, response, auth }) {
+    async store({ auth, request, response }) {
         try {
             // O usuário logado é o Presidente?
             const isUserPresidente = await checkIsUserPresidente(auth, response);
@@ -155,7 +155,7 @@ class ComissaoController {
     }
 
     /* Adicionar usuário a comissão */
-    async addUser({ request, response, params, auth }) {
+    async addUser({ auth, params, request, response }) {
         try {
             // O usuário logado é Presidente ou Presidente da comissão?
             const isUserPresidente = await checkIsUserPresidente(auth, response);
@@ -225,7 +225,7 @@ class ComissaoController {
     }
 
     /* Atualizar dados da comissão */
-    async update({ params, request, response, auth }) {
+    async update({ auth, params, request, response }) {
         try {
             // O usuário logado é Presidente ou Presidente da comissão?
             const isUserPresidente = await checkIsUserPresidente(auth, response);
@@ -289,7 +289,7 @@ class ComissaoController {
     }
 
     /* Remover usuário da comissão */
-    async destroyUser({ params, auth, response }) {
+    async destroyUser({ auth, params, response }) {
         try {
             // O usuário logado é Presidente ou Presidente da comissão?
             const isUserPresidente = await checkIsUserPresidente(auth, response);
@@ -329,7 +329,7 @@ class ComissaoController {
     }
 
     /* Nomear usuário Presidente da comissão */
-    async setUserPresidente({ params, auth, response }) {
+    async setUserPresidente({ auth, params, response }) {
 
     }
 }

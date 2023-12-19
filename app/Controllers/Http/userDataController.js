@@ -10,7 +10,7 @@ const UserHistory = use('App/Models/UserHistory');
 
 class UserDataController {
 
-    /* Mostrar dados de todos os usuarios */
+    /* Mostrar dados de todos os usuários */
     async index({ auth, response }) {
         try {
             const defaultColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao"];
@@ -86,33 +86,8 @@ class UserDataController {
         }
     }
 
-    /* Criar dados de um usuario */
-    async store({ auth, request, response }) {
-        try {
-            // O usuário logado é o Presidente?
-            const isUserPresidente = await checkIsUserPresidente(auth, response);
-
-            if (!isUserPresidente) {
-                return response.status(403).send({ response: "error", message: "Permição negada" });
-            }
-
-            const data = request.only(["id_cim", "nm_pessoa", "ic_ativo", "ds_situacao", "id_loja", "nm_loja", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"]);
-            const userData = await UserData.create(data);
-
-            if (!userData) {
-                return response.status(422).send({ response: "error", message: "Não foi possível cadastrar dados" });
-            }
-
-            return response.status(200).send({ response: "sucess", message: "Dados cadastrados com sucesso", details: userData });
-        }
-        catch (error) {
-            console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
-        }
-    }
-
-    /* Mostrar dados de um usuario */
-    async show({ params, auth, response }) {
+    /* Mostrar dados de um usuário */
+    async show({ auth, params, response }) {
         try {
             // O usuário logado é o dono do perfil ou Presidente?
             const isUser = await checkIsSameUser(params.id_cim, auth, response);
@@ -122,7 +97,7 @@ class UserDataController {
                 return response.status(403).send({ response: "error", message: "Permição negada" });
             }
 
-            // Quais colunas mostrar
+            // Quais colunas mostrar?
             const selectedColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"];
             let userData = await UserData.query().select(selectedColumns).where("id_cim", params.id_cim).first();
 
@@ -171,8 +146,33 @@ class UserDataController {
         }
     }
 
-    /* Atualizar dados de um usuario */
-    async update({ params, request, response, auth }) {
+    /* Criar dados de um usuario */
+    async store({ auth, request, response }) {
+        try {
+            // O usuário logado é o Presidente?
+            const isUserPresidente = await checkIsUserPresidente(auth, response);
+
+            if (!isUserPresidente) {
+                return response.status(403).send({ response: "error", message: "Permição negada" });
+            }
+
+            const data = request.only(["id_cim", "nm_pessoa", "ic_ativo", "ds_situacao", "id_loja", "nm_loja", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"]);
+            const userData = await UserData.create(data);
+
+            if (!userData) {
+                return response.status(422).send({ response: "error", message: "Não foi possível cadastrar dados" });
+            }
+
+            return response.status(200).send({ response: "sucess", message: "Dados cadastrados com sucesso", details: userData });
+        }
+        catch (error) {
+            console.error(error);
+            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+        }
+    }
+
+    /* Atualizar dados de um usuario (FAZER UM NOVO) */
+    async update({ auth, params, request, response }) {
         try {
             // O usuário logado é o dono do perfil ou Presidente?
             const isUser = await checkIsSameUser(params.id_cim, auth, response);
@@ -205,10 +205,6 @@ class UserDataController {
             console.error(error);
             return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
         }
-    }
-
-    /* Desativar usuario (FAZER) */
-    async disable({ params, request, response }) {
     }
 }
 
