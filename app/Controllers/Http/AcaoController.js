@@ -489,19 +489,15 @@ class AcaoController {
                 return response.status(400).send({ response: "error", message: "Ação inválida" });
             }
 
-            // O status existe?
-            const acaoStatus = params.new_status;
-
-            if (!["autor", "redacao", "pauta", "comissao", "plenario", "concluido"].includes(acaoStatus)) {
-                return response.status(400).send({ response: "error", message: "Status inválido" });
-            }
+            // O usuário logado é o autor da ação ou Presidente?
+            const isUser = await checkIsSameUser(acao.id_cim_autor, auth, response);
+            const isUserPresidente = await checkIsUserPresidente(auth, response);
 
             // Qual o status atual da ação?
             const acaoStatusAtual = acao.ds_status_atual;
 
-            // O usuário logado é o autor da ação ou Presidente?
-            const isUser = await checkIsSameUser(acao.id_cim_autor, auth, response);
-            const isUserPresidente = await checkIsUserPresidente(auth, response);
+            // Qual o novo status?
+            const acaoStatus = params.new_status;
 
             // Qual é o tipo da ação?
             const acaoTipo = acao.nm_tipo;
@@ -543,7 +539,7 @@ class AcaoController {
                 }
 
                 // Enivar ação para redação de análise do Presidente (Ação do Autor)
-                if (acaoStatus === "redacao") {
+                else if (acaoStatus === "redacao") {
                     // Só pode atualizar o status para "redacao" se o atual for "autor"
                     if (acaoStatusAtual !== "autor") {
                         return response.status(400).send({ response: "error", message: "Não é possível alterar o status para redação se não estiver com o autor" });
@@ -569,7 +565,7 @@ class AcaoController {
                 }
 
                 // Enviar ação para a pauta (Ação do Presidente)
-                if (acaoStatus === "pauta") {
+                else if (acaoStatus === "pauta") {
                     // Só pode atualizar o status para "pauta" se o atual for "redação" ou ele mesmo
                     if (!["redacao", "pauta"].includes(acaoStatusAtual)) {
                         return response.status(400).send({ response: "error", message: "Não é possível alterar o status para pauta se não estiver em redação" });
@@ -616,7 +612,7 @@ class AcaoController {
                 }
 
                 // Enviar ação para uma ou mais comissões (Ação do Presidente)
-                if (acaoStatus === "comissao") {
+                else if (acaoStatus === "comissao") {
                     // Só pode atualizar o status para "comissão" se o atual for "pauta" ou ele mesmo
                     if (!["pauta", "comissao"].includes(acaoStatusAtual)) {
                         return response.status(400).send({ response: "error", message: "Não é possível alterar o status para comissão se não estiver em pauta" });
@@ -669,7 +665,7 @@ class AcaoController {
                 }
 
                 // Enviar ação para o plenário (Ação do Presidente)
-                if (acaoStatus === "plenario") {
+                else if (acaoStatus === "plenario") {
                     // Só pode atualizar o status para "plenario" se o atual for "comissao" ou ele mesmo
                     if (acaoStatusAtual === "comissao") {
                         return response.status(400).send({ response: "error", message: "Não é possível alterar o status para plenário se não estiver em comissão" });
@@ -725,7 +721,7 @@ class AcaoController {
                 }
 
                 // Finalizar a ação (Ação do Presidente)
-                if (acaoStatus === "concluido") {
+                else if (acaoStatus === "concluido") {
                     // Status final é valido?
                     const statusFinal = request.input("statusFinal");
 
@@ -734,7 +730,7 @@ class AcaoController {
                     }
 
                     // Se finalizar ação com o status atual em...
-                    if (statusFinal === "aprovado" && ["autor", "redacao", "pauta", "comissao"].includes(acaoStatusAtual)) {
+                    if (statusFinal === "aprovado" && acaoStatusAtual !== "plenario") {
                         return response.status(400).send({ response: "error", message: "Não é possível aprovar ação antes do plenário" });
                     }
 
@@ -746,6 +742,10 @@ class AcaoController {
 
                     await Acao.query().where("id", acao.id).update(data);
                     return response.status(200).send({ response: "sucess", message: "Ação concluída", details: data });
+                }
+
+                else {
+                    return response.status(400).send({ response: "error", message: "Status inválido" });
                 }
             }
         }
