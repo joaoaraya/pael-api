@@ -37,6 +37,10 @@ Route.group(() => {
     Route.post("acao/tipo=:nm_tipo", "AcaoController.store"); // Criar um tipo de ação
     Route.post("acao/:id_acao/doc", "AcaoDocController.upload"); // Criar um documento anexo para uma ação já criada
     Route.put("acao/:id_acao/status=:new_status", "AcaoController.update"); // Cada tipo de ação é um envento diferente: autor, redacao, pauta, comissao, plenario, concluido / autor. analise
+    //Route.post("acao/:id_acao/pauta/assinatura", "AcaoController."); // seu auth.id_cim será registrado
+    //Route.post("acao/:id_acao/comissao/parecer", "AcaoController."); //so o presidente da comissão enc. será aceito
+    //Route.post("acao/:id_acao/plenario/votos", "AcaoController."); // será registrado os votos do plenario, para concluir é na rota status=concluido
+
     //Route.delete("acao/:id_acao", "AcaoController."); // Excluir uma ação do sistema e suas dependências (docs tbm)
 
 

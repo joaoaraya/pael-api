@@ -542,7 +542,7 @@ class AcaoController {
                     return response.status(200).send({ response: "sucess", message: "Ação atualizada" });
                 }
 
-                // Enivar ação para redação ou análise do Presidente (Ação do Autor)
+                // Enivar ação para redação de análise do Presidente (Ação do Autor)
                 if (acaoStatus === "redacao") {
                     // Só pode atualizar o status para "redacao" se o atual for "autor"
                     if (acaoStatusAtual !== "autor") {
@@ -568,7 +568,7 @@ class AcaoController {
                     return response.status(200).send({ response: "sucess", message: "Ação atualizada" });
                 }
 
-                // Enviar ação para pauta para obter assinaturas dos deputados (Ação do Presidente)
+                // Enviar ação para a pauta (Ação do Presidente)
                 if (acaoStatus === "pauta") {
                     // Só pode atualizar o status para "pauta" se o atual for "redação" ou ele mesmo
                     if (!["redacao", "pauta"].includes(acaoStatusAtual)) {
@@ -615,7 +615,7 @@ class AcaoController {
                     }
                 }
 
-                // Enviar ação para uma ou mais comissões, para obter pareceres dos Presidentes das comissões (Ação do Presidente)
+                // Enviar ação para uma ou mais comissões (Ação do Presidente)
                 if (acaoStatus === "comissao") {
                     // Só pode atualizar o status para "comissão" se o atual for "pauta" ou ele mesmo
                     if (!["pauta", "comissao"].includes(acaoStatusAtual)) {
@@ -642,19 +642,110 @@ class AcaoController {
                         return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente" });
                     }
 
-                    /*
+                    // A comissão existe?
+                    const id_comissao = request.input("id_comissao");
+                    const comissao = await Comissao.query().select("id").where("id", id_comissao).first();
+
+                    if (!comissao) {
+                        return response.status(404).send({ response: "error", message: "Comissão não encontrada" });
+                    }
+
+                    // Encaminhar para a comissão...
                     const data = {
                         acao: {
                             ds_status_atual: acaoStatus
                         },
-                        proposta: {
-                            ds_proposta: request.input("texto")
+                        comissao: {
+                            id_acao: acao.id,
+                            id_comissao: comissao.id,
+                            ds_parecer: "",
                         }
                     }
 
+                    await Acao.query().where("id", acao.id).update(data.acao);
+                    await AcaoComissoesEncaminhadas.create(data.comissao);
+
+                    return response.status(200).send({ response: "sucess", message: "Encaminhado para a comissão" });
+                }
+
+                // Enviar ação para o plenário (Ação do Presidente)
+                if (acaoStatus === "plenario") {
+                    // Só pode atualizar o status para "plenario" se o atual for "comissao" ou ele mesmo
+                    if (acaoStatusAtual === "comissao") {
+                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para plenário se não estiver em comissão" });
+                    }
+
+                    // Todas comissões deram seu parecer?
+                    let pareceres = 0;
+                    let todasComissoesEncaminhadas = 0;
+
+                    const comissoesEncaminhadas = await AcaoComissoesEncaminhadas.query().where("id_acao", acao.id).fetch();
+                    await Promise.all(comissoesEncaminhadas.toJSON().map((comissaoEncaminhada) => {
+                        if (comissaoEncaminhada.ds_parecer !== "") {
+                            pareceres++;
+                        }
+                        todasComissoesEncaminhadas++;
+                    }));
+
+                    if (pareceres < todasComissoesEncaminhadas) {
+                        return response.status(400).send({ response: "error", message: "Aguarde todas as comissões enviarem seu parecer" });
+                    }
+
+                    // Existem emendas pendentes?
+                    if (acaoProposta.ic_aceitar_emenda) {
+                        let emendasPendentes = 0;
+                        let todasEmendas = 0;
+
+                        const emendas = await AcaoEmenda.query().select("id_acao").where("id_acao_da_proposta", acao.id).fetch();
+                        await Promise.all(emendas.toJSON().map(async (emenda) => {
+                            const acao = await Acao.query().select("ic_ativo").where("id", emenda.id_acao).first();
+                            if (acao.ic_ativo) {
+                                emendasPendentes++;
+                            }
+                            todasEmendas++;
+                        }));
+
+                        if (emendasPendentes < todasEmendas) {
+                            return response.status(400).send({ response: "error", message: "Aguarde todas as emendas serem concluídas" });
+                        }
+                    }
+
+                    // Sou o Presidente?
+                    if (!isUserPresidente) {
+                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente" });
+                    }
+
+                    // Encaminhar para o plenário
+                    const data = {
+                        ds_status_atual: acaoStatus
+                    }
+
                     await Acao.query().where("id", acao.id).update(data);
-                    return response.status(200).send({ response: "sucess", message: "Ação atualizada" });
-                        */
+                    return response.status(200).send({ response: "sucess", message: "Encaminhado para o plenário" });
+                }
+
+                // Finalizar a ação (Ação do Presidente)
+                if (acaoStatus === "concluido") {
+                    // Status final é valido?
+                    const statusFinal = request.input("statusFinal");
+
+                    if (!["aprovado", "reprovado"].includes(statusFinal)) {
+                        return response.status(400).send({ response: "error", message: "Status final inválido" });
+                    }
+
+                    // Se finalizar ação com o status atual em...
+                    if (statusFinal === "aprovado" && ["autor", "redacao", "pauta", "comissao"].includes(acaoStatusAtual)) {
+                        return response.status(400).send({ response: "error", message: "Não é possível aprovar ação antes do plenário" });
+                    }
+
+                    const data = {
+                        ic_ativo: 0,
+                        ds_status_atual: acaoStatus,
+                        ds_status_final: statusFinal
+                    }
+
+                    await Acao.query().where("id", acao.id).update(data);
+                    return response.status(200).send({ response: "sucess", message: "Ação concluída", details: data });
                 }
             }
         }
