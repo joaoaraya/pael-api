@@ -7,6 +7,7 @@ Route.post("user/login", "AuthController.login"); // Logar usuario
 
 Route.get("user/:id_cim/picture/:size", "UserDataPictureController.show"); // Mostrar foto de perfil
 Route.get("acao/:id_acao/doc/:nm_doc_file", "AcaoDocController.show"); // Mostrar documento de uma ação
+//Route.get("doc/:nm_doc_file", "PublicDocController.show"); // Mostrar um documento
 
 // Grupo de rotas protegidas que exigem autenticação JWT
 Route.group(() => {
@@ -19,7 +20,7 @@ Route.group(() => {
     Route.put("user/:id_cim/cargo=presidente", "UserDataCargoController.changePresidente"); // Atribuir cargo de Presidente para outro usuário
 
     Route.get("user/:id_cim", "UserDataController.show"); // Mostrar dados de um usuario
-    //?Route.put("user/:id_cim", "UserDataController.update"); // Atualizar dados de um usuario
+    //Route.put("user/:id_cim", "UserDataController.update"); // Atualizar dados de um usuario
     Route.put("user/:id_cim/picture", "UserDataPictureController.upload"); // Atualizar foto de perfil
 
     Route.get("comissoes", "ComissaoController.index"); // Mostrar todas comissões
@@ -37,23 +38,27 @@ Route.group(() => {
     Route.get("acao/:id_acao", "AcaoController.show"); // Mostrar uma ação
     Route.post("acao/tipo=:nm_tipo", "AcaoController.store"); // Criar um tipo de ação
     Route.post("acao/:id_acao/doc", "AcaoDocController.upload"); // Criar um documento anexo para uma ação já criada
+
     Route.put("acao/:id_acao/status=:new_status", "AcaoController.update"); // Atualizar status de cada tipo de ação
     Route.post("acao/:id_acao/pauta/assinatura", "AcaoController.pautaAssinatura"); // Usuário registrar assinatura
     Route.post("acao/:id_acao/comissao/parecer", "AcaoController.comissaoParecer"); // Presidente da comissão enviar parecer
     Route.post("acao/:id_acao/plenario/votos", "AcaoController.plenarioVotos"); // Registrar votos do plenario *Para concluir é na rota status=concluido
-    //Route.delete("acao/:id_acao", "AcaoController.destroy"); // Excluir uma ação do sistema e suas dependências (docs tbm)
+    Route.delete("acao/:id_acao", "AcaoController.destroy"); // Excluir uma ação do sistema e suas dependências (docs tbm)
 
+    //Route.get("docs", "PublicDocController."); // Mostrar lista de documentos publicos
+    //Route.post("doc", "PublicDocController."); // Criar um novo doc
+    //Route.put("doc", "PublicDocController."); // Atualizar descrição ou nome do doc
+    //Route.delete("doc/:nm_doc_file", "PublicDocController."); // Deletar um doc
 
     // Outras rotas: 
-    // - Docs publicos: Criar/atualizar/excluir
 
-    // - Checar senhas (se o usuario precisar digitar a senha como confirmação)
-    // - Checar se sou o presidente do sistema (retorna true/false)
-    // - Checar se sou presidente de uma comissão especifica (retorna true/false)
+    //Route.get("check/user/password", "ChecagensController."); // Checar se minha senha está correta (se o usuario precisar digitar a senha como confirmação)
+    //Route.get("check/user/presidente", "ChecagensController."); // Checar se sou o presidente do sistema (retorna true/false)
+    //Route.get("check/user/presidente/comissao=:id_comisao", "ChecagensController."); //Checar se sou presidente de uma comissão especifica (retorna true/false)
 
-    // - Trocar um ID_CIM no banco de dados todo (inclusive em fotos e rotas de imagens)
-    // - Login para um usuario suporte + acesso total a ele
-    // - Redefinição de senhas (em caso de emergencia)
+    //Route.put("user/password", "UserDataController."); // Redefinição de senhas (em caso de emergencia)
+    //Route.put("user/cim", "UserDataController."); // Trocar um ID_CIM no banco de dados todo (inclusive em fotos e rotas de imagens)
+    //Route.post("login/suporte", "AuthController."); // Login para um usuario suporte + acesso total a ele
 
 }).middleware(['auth']);
 

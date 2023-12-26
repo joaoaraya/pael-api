@@ -16,6 +16,8 @@ const AcaoPlenarioVotos = use('App/Models/Acoes/AcaoPlenarioVotos');
 const AcaoDocs = use('App/Models/Acoes/AcaoDocs');
 const Comissao = use('App/Models/Comissao');
 const UserData = use('App/Models/UserData');
+const Helpers = use('Helpers');
+const Drive = use('Drive');
 
 
 class AcaoController {
@@ -1270,7 +1272,91 @@ class AcaoController {
 
     /* Remover uma ação e todas dependências */
     async destroy({ auth, params, request, response }) {
+        try {
+            // A ação existe?
+            const acao = await Acao.query().where("id", params.id_acao).first();
 
+            if (!acao) {
+                return response.status(400).send({ response: "error", message: "Ação inválida" });
+            }
+
+            // A ação ainda está ativa?
+            if (acao.ic_ativo) {
+                return response.status(400).send({ response: "error", message: "Não é possível remover uma ação ativa" });
+            }
+
+            await acao.delete();
+
+            const acaoProposta = await AcaoProposta.query().where("id_acao", acao.id).first();
+            if (acaoProposta) {
+                await acaoProposta.delete();
+            }
+
+            const acaoEmenda = await AcaoEmenda.query().where("id_acao", acao.id).first();
+            if (acaoEmenda) {
+                await acaoEmenda.delete();
+            }
+
+            const acaoLicenca = await AcaoLicenca.query().where("id_acao", acao.id).first();
+            if (acaoLicenca) {
+                await acaoLicenca.delete();
+            }
+
+            const acaoRenuncia = await AcaoRenuncia.query().where("id_acao", acao.id).first();
+            if (acaoRenuncia) {
+                await acaoRenuncia.delete();
+            }
+
+            const acaoAssinaturas = await AcaoAssinaturas.query().where("id_acao", acao.id).fetch();
+            if (acaoAssinaturas) {
+                await Promise.all(acaoAssinaturas.toJSON().map(async (assinatura) => {
+                    await assinatura.delete();
+                }));
+            }
+
+            const acaoComissoesEncaminhadas = await AcaoComissoesEncaminhadas.query().where("id_acao", acao.id).fetch();
+            if (acaoComissoesEncaminhadas) {
+                await Promise.all(acaoComissoesEncaminhadas.toJSON().map(async (comissaoEncaminhada) => {
+                    await comissaoEncaminhada.delete();
+                }));
+            }
+
+            const acaoPlenarioVotos = await AcaoPlenarioVotos.query().where("id_acao", acao.id).first();
+            if (acaoPlenarioVotos) {
+                await acaoPlenarioVotos.delete();
+            }
+
+            const acaoDocs = await AcaoDocs.query().where("id_acao", acao.id).fetch();
+            if (acaoDocs) {
+                const acaoPath = `uploads/acoes/${acao.id}`;
+
+                // Apagar cada arquivo da pasta
+                await Promise.all(acaoDocs.toJSON().map(async (doc) => {
+                    const docPath = Helpers.tmpPath(`${acaoPath}/docs/${doc.nm_doc_file}`);
+                    const fileExists = await Drive.exists(docPath);
+
+                    if (fileExists) {
+                        await Drive.delete(docPath);
+                    }
+
+                    await doc.delete();
+                }));
+
+                // Apagar pasta da ação
+                const AcaoFolderPath = Helpers.tmpPath(acaoPath)
+                const folderExists = await Drive.exists(AcaoFolderPath);
+
+                if (folderExists) {
+                    await Drive.delete(AcaoFolderPath);
+                }
+            }
+
+            return response.status(200).send({ response: "sucess", message: "Ação e dependências removidas" });
+        }
+        catch (error) {
+            console.error(error);
+            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+        }
     }
 }
 
