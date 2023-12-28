@@ -7,7 +7,7 @@ Route.post("user/login", "AuthController.login"); // Logar usuario
 
 Route.get("user/:id_cim/picture/:size", "UserDataPictureController.show"); // Mostrar foto de perfil
 Route.get("acao/:id_acao/doc/:nm_doc_file", "AcaoDocController.show"); // Mostrar documento de uma ação
-//Route.get("doc/:nm_doc_file", "PublicDocController.show"); // Mostrar um documento
+Route.get("doc/:nm_doc_file", "PublicDocController.show"); // Mostrar um documento
 
 // Grupo de rotas protegidas que exigem autenticação JWT
 Route.group(() => {
@@ -45,18 +45,18 @@ Route.group(() => {
     Route.post("acao/:id_acao/plenario/votos", "AcaoController.plenarioVotos"); // Registrar votos do plenario *Para concluir é na rota status=concluido
     Route.delete("acao/:id_acao", "AcaoController.destroy"); // Excluir uma ação do sistema e suas dependências (docs tbm)
 
-    //Route.get("docs", "PublicDocController."); // Mostrar lista de documentos publicos
-    //Route.post("doc", "PublicDocController."); // Criar um novo doc
-    //Route.put("doc", "PublicDocController."); // Atualizar descrição ou nome do doc
-    //Route.delete("doc/:nm_doc_file", "PublicDocController."); // Deletar um doc
+    Route.get("docs", "PublicDocController.index"); // Mostrar lista de documentos publicos
+    Route.post("doc", "PublicDocController.upload"); // Criar um novo doc
+    Route.put("doc/:nm_doc_file", "PublicDocController.update"); // Atualizar nome do doc
+    Route.delete("doc/:nm_doc_file", "PublicDocController.destroy"); // Deletar um doc
 
     // Outras rotas: 
 
-    //Route.get("check/user/password", "ChecagensController."); // Checar se minha senha está correta (se o usuario precisar digitar a senha como confirmação)
-    //Route.get("check/user/presidente", "ChecagensController."); // Checar se sou o presidente do sistema (retorna true/false)
-    //Route.get("check/user/presidente/comissao=:id_comisao", "ChecagensController."); //Checar se sou presidente de uma comissão especifica (retorna true/false)
+    Route.get("check/user/password", "CheckController.password"); // Checar se minha senha está correta (se o usuario precisar digitar a senha como confirmação)
+    Route.get("check/user/presidente", "CheckController.presidente"); // Checar se sou o presidente do sistema (retorna true/false)
+    Route.get("check/user/presidente/comissao=:id_comissao", "CheckController.presidenteComissao"); //Checar se sou presidente de uma comissão especifica (retorna true/false)
 
-    //Route.put("user/password", "UserDataController."); // Redefinição de senhas (em caso de emergencia)
+    //Route.put("user/password", "UserDataController."); // Mudar senha de um usuario (em caso de emergencia)
     //Route.put("user/cim", "UserDataController."); // Trocar um ID_CIM no banco de dados todo (inclusive em fotos e rotas de imagens)
     //Route.post("login/suporte", "AuthController."); // Login para um usuario suporte + acesso total a ele
 

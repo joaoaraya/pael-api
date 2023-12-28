@@ -1271,7 +1271,7 @@ class AcaoController {
     }
 
     /* Remover uma ação e todas dependências */
-    async destroy({ auth, params, request, response }) {
+    async destroy({ params, response }) {
         try {
             // A ação existe?
             const acao = await Acao.query().where("id", params.id_acao).first();
