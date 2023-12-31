@@ -2,8 +2,8 @@
 
 const Route = use('Route');
 
-Route.post("user/register", "AuthController.register"); // Cadastrar usuario
-Route.post("user/login", "AuthController.login"); // Logar usuario
+Route.post("user/register", "AuthController.register"); // Cadastrar usuário
+Route.post("user/login", "AuthController.login"); // Logar usuário
 
 Route.get("user/:id_cim/picture/:size", "UserDataPictureController.show"); // Mostrar foto de perfil
 Route.get("acao/:id_acao/doc/:nm_doc_file", "AcaoDocController.show"); // Mostrar documento de uma ação
@@ -12,15 +12,15 @@ Route.get("doc/:nm_doc_file", "PublicDocController.show"); // Mostrar um documen
 // Grupo de rotas protegidas que exigem autenticação JWT
 Route.group(() => {
     Route.get("users", "UserDataController.index"); // Mostrar dados de todos usuarios
-    Route.post("user", "UserDataController.store"); // Criar dados do usuario
+    Route.post("user", "UserDataController.store"); // Criar dados do usuário
 
     Route.get("users/cargos", "UserDataCargoController.index"); // Mostrar todos os cargos
     Route.post("user/:id_cim/cargo", "UserDataCargoController.store"); // Atribuir novo cargo
     Route.put("user/:id_cim/cargo=end", "UserDataCargoController.end"); // Finalizar um cargo
     Route.put("user/:id_cim/cargo=presidente", "UserDataCargoController.changePresidente"); // Atribuir cargo de Presidente para outro usuário
 
-    Route.get("user/:id_cim", "UserDataController.show"); // Mostrar dados de um usuario
-    //Route.put("user/:id_cim", "UserDataController.update"); // Atualizar dados de um usuario
+    Route.get("user/:id_cim", "UserDataController.show"); // Mostrar dados de um usuário
+    //Route.put("user/:id_cim", "UserDataController.update"); // Atualizar dados de um usuário
     Route.put("user/:id_cim/picture", "UserDataPictureController.upload"); // Atualizar foto de perfil
 
     Route.get("comissoes", "ComissaoController.index"); // Mostrar todas comissões
@@ -32,6 +32,7 @@ Route.group(() => {
     //Route.put("comissao/:id_comissao/cargo=presidente", "UserDataCargoController.addPresidente"); // Atribuir cargo de Presidente para um membro
     Route.delete("comissao/:id_comissao/cim=:id_cim", "ComissaoController.destroyUser"); // Remover membro da comissão
 
+    /*TESTAR ROTAS */
     Route.get("acoes/status=:ds_status_atual", "AcaoController.index"); // Mostrar todas as ações com filtros
     Route.get("acoes/by=me", "AcaoController.indexByUser"); // Mostrar todas as ações que usuário logado é autor
     Route.get("acoes/to=me", "AcaoController.indexToUser"); // Mostrar todas as ações pendentes que dependem do usuário logado
@@ -52,17 +53,17 @@ Route.group(() => {
 
     // Outras rotas: 
 
-    Route.get("check/user/password", "CheckController.password"); // Checar se minha senha está correta (se o usuario precisar digitar a senha como confirmação)
+    Route.get("check/user/password", "CheckController.password"); // Checar se minha senha está correta (se o usuário precisar digitar a senha como confirmação)
     Route.get("check/user/presidente", "CheckController.presidente"); // Checar se sou o presidente do sistema (retorna true/false)
     Route.get("check/user/presidente/comissao=:id_comissao", "CheckController.presidenteComissao"); //Checar se sou presidente de uma comissão especifica (retorna true/false)
 
-    //Route.put("user/password", "UserDataController."); // Mudar senha de um usuario (em caso de emergencia)
+    Route.put("user/:id_cim/password", "UserDataController.updatePassword"); // Mudar senha de um usuário (em caso de emergencia)
     //Route.put("user/cim", "UserDataController."); // Trocar um ID_CIM no banco de dados todo (inclusive em fotos e rotas de imagens)
-    //Route.post("login/suporte", "AuthController."); // Login para um usuario suporte + acesso total a ele
+    //Route.post("login/suporte", "AuthController."); // Login para um usuário suporte + acesso total a ele
 
 }).middleware(['auth']);
 
 Route.get('/', () => ({ status: "online" }));
 
 /* Testes */
-//Route.post("users/register", "AuthController.registerMany"); // Cadastrar muitos usuarios
+Route.post("users/register", "AuthController.registerMany"); // Cadastrar muitos usuarios

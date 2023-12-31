@@ -22,7 +22,7 @@ class UserDataController {
             // O usuário logado é o Presidente?
             const isUserPresidente = await checkIsUserPresidente(auth, response);
 
-            // Quantas colunas mostrar? Mais para o Presidente / Menos para o usuario comum
+            // Quantas colunas mostrar? Mais para o Presidente / Menos para o usuário comum
             let columns = isUserPresidente ? selectedColumns.all : selectedColumns.default;
             let userData = await UserData.query().select(columns).orderBy('nm_pessoa', 'asc').fetch();
 
@@ -30,9 +30,9 @@ class UserDataController {
                 return response.status(404).send({ response: "error", message: "Dados de usuários não encontrados" });
             }
 
-            // Se eu for o usuario com o cargo de Presidente
+            // Se eu for o usuário com o cargo de Presidente
             if (isUserPresidente) {
-                // Adicionar histórico de cargos para cada usuario listado
+                // Adicionar histórico de cargos para cada usuário listado
                 userData = await Promise.all(userData.rows.map(async (user) => {
                     const userHistories = await UserHistory.query()
                         .select("nm_cargo", "dt_cargo_nomeacao", "dt_cargo_termino")
@@ -65,7 +65,7 @@ class UserDataController {
                     }
                 }));
             }
-            // Se eu for o usuario comum
+            // Se eu for o usuário comum
             else {
                 userData = userData.rows.map(user => ({
                     nome: user.nm_pessoa,
@@ -105,7 +105,7 @@ class UserDataController {
                 return response.status(404).send({ response: "error", message: "Dados do usuário não encontrados" });
             }
 
-            // Adicionar o histórico de cargos para o usuario
+            // Adicionar o histórico de cargos para o usuário
             const userHistories = await UserHistory.query()
                 .select("nm_cargo", "dt_cargo_nomeacao", "dt_cargo_termino")
                 .where("id_cim", params.id_cim)
@@ -146,7 +146,7 @@ class UserDataController {
         }
     }
 
-    /* Criar dados de um usuario */
+    /* Criar dados de um usuário */
     async store({ auth, request, response }) {
         try {
             // O usuário logado é o Presidente?
@@ -171,7 +171,7 @@ class UserDataController {
         }
     }
 
-    /* Atualizar dados de um usuario (FAZER UM NOVO) */
+    /* Atualizar dados de um usuário (FAZER UM NOVO) */
     async update({ auth, params, request, response }) {
         try {
             // O usuário logado é o dono do perfil ou Presidente?
@@ -197,6 +197,33 @@ class UserDataController {
 
             if (userData) {
                 await UserData.query().where(tb_column, params.id_cim).update(columnsData);
+            }
+
+            return response.status(200).send({ response: "sucess", message: "Dados atualizados" });
+        }
+        catch (error) {
+            console.error(error);
+            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+        }
+    }
+
+    /* Atualizar senha do usuário */
+    async updatePassword({ auth, params, request, response }) {
+        try {
+            // O usuário logado é o dono do perfil ou Presidente?
+            const isUser = await checkIsSameUser(params.id_cim, auth, response);
+            const isUserPresidente = await checkIsUserPresidente(auth, response);
+
+            if (!isUser && !isUserPresidente) {
+                return response.status(403).send({ response: "error", message: "Permição negada" });
+            }
+
+            const { ds_password } = request.only(["ds_password"]);
+
+            if (ds_password) {
+                // Se uma nova senha for fornecida, faça o hash da senha
+                const hashedPassword = await Hash.make(ds_password);
+                await User.query().where("id_cim", params.id_cim).update({ ds_password: hashedPassword });
             }
 
             return response.status(200).send({ response: "sucess", message: "Dados atualizados" });

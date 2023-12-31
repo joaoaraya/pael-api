@@ -4,7 +4,7 @@ const User = use('App/Models/User');
 const UserData = use('App/Models/UserData');
 const ComissaoUsers = use('App/Models/ComissaoUsers');
 
-// Verificar se o usuario é o mesmo que o autenticado
+// Verificar se o usuário é o mesmo que o autenticado
 async function checkIsSameUser(idCim, auth, response) {
     const user = await User.query().where("id_cim", idCim).first();
 
@@ -15,8 +15,7 @@ async function checkIsSameUser(idCim, auth, response) {
     return auth.user.id_cim === user.id_cim;
 }
 
-
-// Verificar se o usuario autenticado é Presidente
+// Verificar se o usuário autenticado é Presidente
 async function checkIsUserPresidente(auth, response) {
     // Mostrar o "id_cim" do usuario com o "nm_cargo" = PRESIDENTE
     const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
@@ -29,10 +28,9 @@ async function checkIsUserPresidente(auth, response) {
     return auth.user.id_cim === userPresidente.id_cim;
 }
 
-
-// Verificar se o usuario autenticado é Presidente da Comissão
+// Verificar se o usuário autenticado é Presidente da Comissão
 async function checkIsUserPresidenteComissao(idComissao, auth) {
-    // Pesquisar "id_cim" na tabela de usuarios
+    // Pesquisar "id_cim" na tabela de usuários da comissão
     const userPresidenteComissao = await ComissaoUsers.query()
         .where("id_comissao", idComissao)
         .where("ic_presidente", 1)

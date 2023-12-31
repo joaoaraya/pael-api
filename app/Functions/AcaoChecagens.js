@@ -30,7 +30,6 @@ async function checarAssinaturasNecessarias(acao) {
     return true;
 }
 
-
 // Todas comissões encaminhadas da ação deram seu parecer? 
 async function checarPareceresNecessarios(acao) {
     let pareceres = 0;
@@ -54,7 +53,6 @@ async function checarPareceresNecessarios(acao) {
     return true;
 }
 
-
 // Existem emendas pendentes dessa ação?
 async function checarEmendasPendentes(acao) {
     let emendasPendentes = 0;
@@ -77,3 +75,5 @@ async function checarEmendasPendentes(acao) {
 
     return true;
 }
+
+module.exports = { checarAssinaturasNecessarias, checarPareceresNecessarios, checarEmendasPendentes }

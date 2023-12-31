@@ -111,8 +111,7 @@ class AcaoController {
     /* Mostrar todas as ações que usuário logado é autor */
     async indexByUser({ auth, response }) {
         try {
-            const user = auth.user;
-            const userData = await UserData.query().where("id_cim", user.id_cim).first();
+            const userData = await UserData.query().where("id_cim", auth.user.id_cim).first();
 
             // Mostrar todas as ações do usuário em ordem de ultima atualização
             const acoes = await Acao.query().where("id_cim_autor", userData.id_cim).orderBy('updated_at', 'desc').fetch();
@@ -223,7 +222,7 @@ class AcaoController {
                 // ---- Funções para checar se as pendências pertencem ao usuário autenticado ----
 
                 // O autor da ação tem ajustes pendentes?
-                const ajustePendenteAutor = acao.id_cim_autor === auth.user.id_cim && ds_status_atual === "autor";
+                const ajustePendenteAutor = acao.id_cim_autor === auth.user.id_cim && acao.ds_status_atual === "autor";
 
                 // O parecer da comissão encaminhada está pendente com o Presidente?
                 let parecerPendenteComissao = false;
@@ -380,14 +379,14 @@ class AcaoController {
                 }
 
                 if (acaoComissoesEncaminhadas) {
-                    // Para cada 'id_comissao' encontrado na tabela, buscar nome dessa 'id_comissao' na tabela comissao
                     const comissoesEncaminhadas = await Promise.all(acaoComissoesEncaminhadas.toJSON().map(async (comissaoEncaminhada) => {
-                        const comissao = await Comissao.query().select("nm_comissao").where("id", comissaoEncaminhada.id_cim).first();
+                        // Para cada 'id_comissao' encontrado na tabela, buscar nome dessa 'id_comissao' na tabela comissao
+                        const comissao = await Comissao.query().select("nm_comissao").where("id", comissaoEncaminhada.id_comissao).first();
 
                         return {
-                            id: comissaoEncaminhada.id,
+                            id: comissaoEncaminhada.id_comissao,
                             nome: comissao.nm_comissao,
-                            parecer: comissaoEncaminhada.parecer ?? ""
+                            parecer: comissaoEncaminhada.ds_parecer ?? ""
                         }
                     }));
 
@@ -473,12 +472,12 @@ class AcaoController {
                 if (acaoComissoesEncaminhadas) {
                     // Para cada 'id_comissao' encontrado na tabela, buscar nome dessa 'id_comissao' na tabela comissao
                     const comissoesEncaminhadas = await Promise.all(acaoComissoesEncaminhadas.toJSON().map(async (comissaoEncaminhada) => {
-                        const comissao = await Comissao.query().select("nm_comissao").where("id", comissaoEncaminhada.id_cim).first();
+                        const comissao = await Comissao.query().select("nm_comissao").where("id", comissaoEncaminhada.id_comissao).first();
 
                         return {
-                            id: comissaoEncaminhada.id,
+                            id: comissaoEncaminhada.id_comissao,
                             nome: comissao.nm_comissao,
-                            parecer: comissaoEncaminhada.parecer ?? ""
+                            parecer: comissaoEncaminhada.ds_parecer ?? ""
                         }
                     }));
 
@@ -832,6 +831,13 @@ class AcaoController {
                         return response.status(404).send({ response: "error", message: "Comissão não encontrada" });
                     }
 
+                    // A comissão ja foi encaminhada?
+                    const comissaoEncaminhada = await AcaoComissoesEncaminhadas.query().where("id_acao", acao.id).where("id_comissao", comissao.id).first();
+
+                    if (comissaoEncaminhada) {
+                        return response.status(400).send({ response: "error", message: "Comissão já encaminhada" });
+                    }
+
                     // Encaminhar para a comissão...
                     const data = {
                         acao: {
@@ -853,7 +859,7 @@ class AcaoController {
                 // Enviar ação para o plenário (Ação do Presidente)
                 else if (acaoStatus === "plenario") {
                     // Só pode atualizar o status para "plenario" se o atual for "comissao" ou ele mesmo
-                    if (acaoStatusAtual === "comissao") {
+                    if (!["comissao", "plenario"].includes(acaoStatusAtual)) {
                         return response.status(400).send({ response: "error", message: "Não é possível alterar o status para plenário se não estiver em comissão" });
                     }
 
@@ -899,6 +905,13 @@ class AcaoController {
                     // Se finalizar ação com o status atual em...
                     if (statusFinal === "aprovado" && acaoStatusAtual !== "plenario") {
                         return response.status(400).send({ response: "error", message: "Não é possível aprovar ação antes do plenário" });
+                    }
+
+                    // Foi registrado votos do plenário?
+                    const plenarioVotos = await AcaoPlenarioVotos.query().where("id_acao", acao.id).first();
+
+                    if (!plenarioVotos) {
+                        return response.status(400).send({ response: "error", message: "Não é possível aprovar ação sem os votos do plenário" });
                     }
 
                     const data = {
@@ -1000,6 +1013,13 @@ class AcaoController {
                         return response.status(404).send({ response: "error", message: "Comissão não encontrada" });
                     }
 
+                    // A comissão ja foi encaminhada?
+                    const comissaoEncaminhada = await AcaoComissoesEncaminhadas.query().where("id_acao", acao.id).where("id_comissao", comissao.id).first();
+
+                    if (comissaoEncaminhada) {
+                        return response.status(400).send({ response: "error", message: "Comissão já encaminhada" });
+                    }
+
                     // Encaminhar para a comissão...
                     const data = {
                         acao: {
@@ -1021,7 +1041,7 @@ class AcaoController {
                 // Enviar ação para o plenário (Ação do Presidente)
                 else if (acaoStatus === "plenario") {
                     // Só pode atualizar o status para "plenario" se o atual for "comissao" ou ele mesmo
-                    if (acaoStatusAtual === "comissao") {
+                    if (!["comissao", "plenario"].includes(acaoStatusAtual)) {
                         return response.status(400).send({ response: "error", message: "Não é possível alterar o status para plenário se não estiver em comissão" });
                     }
 
@@ -1058,6 +1078,13 @@ class AcaoController {
                     // Se finalizar ação com o status atual em...
                     if (statusFinal === "aprovado" && acaoStatusAtual !== "plenario") {
                         return response.status(400).send({ response: "error", message: "Não é possível aprovar ação antes do plenário" });
+                    }
+
+                    // Foi registrado votos do plenário?
+                    const plenarioVotos = await AcaoPlenarioVotos.query().where("id_acao", acao.id).first();
+
+                    if (!plenarioVotos) {
+                        return response.status(400).send({ response: "error", message: "Não é possível aprovar ação sem os votos do plenário" });
                     }
 
                     const data = {
