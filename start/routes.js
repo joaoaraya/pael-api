@@ -66,4 +66,4 @@ Route.group(() => {
 Route.get('/', () => ({ status: "online" }));
 
 /* Testes */
-Route.post("users/register", "AuthController.registerMany"); // Cadastrar muitos usuarios
+//Route.post("users/register", "AuthController.registerMany"); // Cadastrar muitos usuarios

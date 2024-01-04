@@ -7,6 +7,7 @@ const Hash = use('Hash');
 const User = use('App/Models/User');
 const UserData = use('App/Models/UserData');
 const UserHistory = use('App/Models/UserHistory');
+const { format } = require('date-fns');
 
 class UserDataController {
 
@@ -41,10 +42,12 @@ class UserDataController {
                         .fetch();
 
                     if (userHistories) {
+                        const formatDate = (date) => (date ? format(new Date(date), 'dd/MM/yyyy') : null);
+
                         const cargos = userHistories.toJSON().map(cargo => ({
                             nome: cargo.nm_cargo,
-                            dataNomeacao: cargo.dt_cargo_nomeacao,
-                            dataTermino: cargo.dt_cargo_termino
+                            dataNomeacao: formatDate(cargo.dt_cargo_nomeacao),
+                            dataTermino: formatDate(cargo.dt_cargo_termino)
                         }));
 
                         return {
@@ -53,7 +56,7 @@ class UserDataController {
                             loja: user.nm_loja,
                             lojaNumero: user.id_loja,
                             cargo: user.nm_cargo,
-                            ativo: user.ic_ativo,
+                            ativo: user.ic_ativo === 1,
                             situacao: user.ds_situacao,
                             cpf: user.nr_cpf,
                             email: user.ds_email,
@@ -73,7 +76,7 @@ class UserDataController {
                     loja: user.nm_loja,
                     lojaNumero: user.id_loja,
                     cargo: user.nm_cargo,
-                    ativo: user.ic_ativo,
+                    ativo: user.ic_ativo === 1,
                     situacao: user.ds_situacao
                 }));
             }
@@ -115,10 +118,12 @@ class UserDataController {
             let cargos = [];
 
             if (userHistories) {
+                const formatDate = (date) => (date ? format(new Date(date), 'dd/MM/yyyy') : null);
+
                 cargos = userHistories.toJSON().map(cargo => ({
                     nome: cargo.nm_cargo,
-                    dataNomeacao: cargo.dt_cargo_nomeacao,
-                    dataTermino: cargo.dt_cargo_termino
+                    dataNomeacao: formatDate(cargo.dt_cargo_nomeacao),
+                    dataTermino: formatDate(cargo.dt_cargo_termino)
                 }));
             }
 
