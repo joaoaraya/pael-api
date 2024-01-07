@@ -40,15 +40,26 @@ class ComissaoController {
                             presidente: comissaoUser.ic_presidente === 1 // Converte pra booleando
                         }
 
-                        membros.push(membro);
+                        if (membro.presidente) {
+                            // Adiciona o presidente no início da lista
+                            membros.unshift(membro);
+                        }
+                        else {
+                            membros.push(membro);
+                        }
                     }
                 }
 
+                // Ordena todos membros pelo nome em ordem alfabética (exceto o Presidente)
+                const todosMembros = membros.filter(membro => !membro.presidente);
+                todosMembros.sort((a, b) => a.nome.localeCompare(b.nome));
+
+                // Retorna a lista ordenada com o presidente no início
                 return {
                     id: comissao.id,
                     nome: comissao.nm_comissao,
-                    membros: membros
-                };
+                    membros: [...membros.filter(membro => membro.presidente), ...todosMembros]
+                }
             }));
 
             return response.status(200).send(comissoesData);

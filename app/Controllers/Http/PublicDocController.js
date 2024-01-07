@@ -4,7 +4,7 @@ const { checkIsSameUser, checkIsUserPresidente } = require('../../Functions/Rest
 const Helpers = use('Helpers');
 const Drive = use('Drive');
 const { v4: newUuid } = require('uuid');
-const PublicDoc = use('App/Models/Acoes/PublicDoc');
+const PublicDoc = use('App/Models/PublicDoc');
 
 
 class PublicDocController {

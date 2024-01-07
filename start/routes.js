@@ -2,7 +2,7 @@
 
 const Route = use('Route');
 
-Route.post("user/register", "AuthController.register"); // Cadastrar usuário
+Route.post("user/register", "AuthController.register"); // Cadastrar usuário (MUDAR SÓ O PRESIDENTE PODE REGISTRAR NOVOS USUARIOS)
 Route.post("user/login", "AuthController.login"); // Logar usuário
 
 Route.get("user/:id_cim/picture/:size", "UserDataPictureController.show"); // Mostrar foto de perfil
@@ -55,7 +55,8 @@ Route.group(() => {
 
     Route.get("check/user/password", "CheckController.password"); // Checar se minha senha está correta (se o usuário precisar digitar a senha como confirmação)
     Route.get("check/user/presidente", "CheckController.presidente"); // Checar se sou o presidente do sistema (retorna true/false)
-    Route.get("check/user/presidente/comissao=:id_comissao", "CheckController.presidenteComissao"); //Checar se sou presidente de uma comissão especifica (retorna true/false)
+    Route.get("check/user/presidente/comissao=:id_comissao", "CheckController.presidenteComissao"); // Checar se sou presidente de uma comissão especifica (retorna true/false)
+    Route.get("check/user/autor/cim=:id_cim", "CheckController.autor"); // Checar se sou o autor de algo (retorna true/false)
 
     Route.put("user/:id_cim/password", "UserDataController.updatePassword"); // Mudar senha de um usuário (em caso de emergencia)
     //Route.put("user/cim", "UserDataController."); // Trocar um ID_CIM no banco de dados todo (inclusive em fotos e rotas de imagens)

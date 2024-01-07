@@ -1,6 +1,6 @@
 'use strict';
 
-const { checkIsUserPresidente, checkIsUserPresidenteComissao } = require('../../Functions/RestricaoDeAcessos');
+const { checkIsUserPresidente, checkIsUserPresidenteComissao, checkIsSameUser } = require('../../Functions/RestricaoDeAcessos');
 const Hash = use('Hash');
 const User = use('App/Models/User');
 
@@ -23,6 +23,18 @@ class CheckController {
         try {
             const isUserPresidenteComissao = await checkIsUserPresidenteComissao(params.id_comissao, auth);
             return isUserPresidenteComissao ? true : false;
+        }
+        catch (error) {
+            console.error(error);
+            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+        }
+    }
+
+    /* Usuário é o autor? (o id_cim fornecido é igual ao autenticado?) */
+    async autor({ auth, params, response }) {
+        try {
+            const isUserAutor = await checkIsSameUser(params.id_cim, auth, response);
+            return isUserAutor ? true : false;
         }
         catch (error) {
             console.error(error);
