@@ -92,8 +92,11 @@ class UserDataController {
     /* Mostrar dados de um usuário */
     async show({ auth, params, response }) {
         try {
+            // Se o parametro for "me" mostrar dados do usuario autenticado
+            const idCim = params.id_cim === "me" ? auth.user.id_cim : params.id_cim;
+
             // O usuário logado é o dono do perfil ou Presidente?
-            const isUser = await checkIsSameUser(params.id_cim, auth, response);
+            const isUser = await checkIsSameUser(idCim, auth, response);
             const isUserPresidente = await checkIsUserPresidente(auth, response);
 
             if (!isUser && !isUserPresidente) {
@@ -102,7 +105,7 @@ class UserDataController {
 
             // Quais colunas mostrar?
             const selectedColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"];
-            let userData = await UserData.query().select(selectedColumns).where("id_cim", params.id_cim).first();
+            let userData = await UserData.query().select(selectedColumns).where("id_cim", idCim).first();
 
             if (!userData) {
                 return response.status(404).send({ response: "error", message: "Dados do usuário não encontrados" });
@@ -111,7 +114,7 @@ class UserDataController {
             // Adicionar o histórico de cargos para o usuário
             const userHistories = await UserHistory.query()
                 .select("nm_cargo", "dt_cargo_nomeacao", "dt_cargo_termino")
-                .where("id_cim", params.id_cim)
+                .where("id_cim", idCim)
                 .orderBy("dt_cargo_termino", "desc")
                 .fetch();
 

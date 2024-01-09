@@ -28,7 +28,7 @@ class AcaoController {
             const acaoStatusAtual = params.ds_status_atual;
 
             // Status existe?
-            if (!["pendente", "redacao", "pauta", "comissao", "plenario", "concluido"].includes(acaoStatusAtual)) {
+            if (!["todos", "pendente", "redacao", "pauta", "comissao", "plenario", "concluido"].includes(acaoStatusAtual)) {
                 return response.status(400).send({ response: "error", message: "Filtro inválido" });
             }
 
@@ -75,7 +75,7 @@ class AcaoController {
                 const isUserPresidente = await checkIsUserPresidente(auth, response);
 
                 // Adicionar ação na lista se obedecer os filtros
-                if (acao.ds_status_atual === acaoStatusAtual &&
+                if ((acao.ds_status_atual === acaoStatusAtual || (acaoStatusAtual === "todos" && acao.ic_ativo && acao.ds_status_atual !== "autor")) &&
                     (
                         (["proposta", "emenda"].includes(acao.nm_tipo)) ||
                         (["licenca", "renuncia"].includes(acao.nm_tipo) && (isUser || isUserPresidente))

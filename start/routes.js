@@ -14,14 +14,15 @@ Route.group(() => {
     Route.get("users", "UserDataController.index"); // Mostrar dados de todos usuarios
     Route.post("user", "UserDataController.store"); // Criar dados do usuário
 
+    Route.get("user/:id_cim", "UserDataController.show"); // Mostrar dados de um usuário
+    //Route.put("user/:id_cim", "UserDataController.update"); // Atualizar dados de um usuário
+    Route.put("user/:id_cim/picture", "UserDataPictureController.upload"); // Atualizar foto de perfil
+
     Route.get("users/cargos", "UserDataCargoController.index"); // Mostrar todos os cargos
     Route.post("user/:id_cim/cargo", "UserDataCargoController.store"); // Atribuir novo cargo
     Route.put("user/:id_cim/cargo=end", "UserDataCargoController.end"); // Finalizar um cargo
     Route.put("user/:id_cim/cargo=presidente", "UserDataCargoController.changePresidente"); // Atribuir cargo de Presidente para outro usuário
 
-    Route.get("user/:id_cim", "UserDataController.show"); // Mostrar dados de um usuário
-    //Route.put("user/:id_cim", "UserDataController.update"); // Atualizar dados de um usuário
-    Route.put("user/:id_cim/picture", "UserDataPictureController.upload"); // Atualizar foto de perfil
 
     Route.get("comissoes", "ComissaoController.index"); // Mostrar todas comissões
     Route.get("comissao/:id_comissao", "ComissaoController.show"); // Mostrar dados de uma comissão
@@ -32,7 +33,7 @@ Route.group(() => {
     //Route.put("comissao/:id_comissao/cargo=presidente", "UserDataCargoController.addPresidente"); // Atribuir cargo de Presidente para um membro
     Route.delete("comissao/:id_comissao/cim=:id_cim", "ComissaoController.destroyUser"); // Remover membro da comissão
 
-    /*TESTAR ROTAS */
+
     Route.get("acoes/status=:ds_status_atual", "AcaoController.index"); // Mostrar todas as ações com filtros
     Route.get("acoes/by=me", "AcaoController.indexByUser"); // Mostrar todas as ações que usuário logado é autor
     Route.get("acoes/to=me", "AcaoController.indexToUser"); // Mostrar todas as ações pendentes que dependem do usuário logado
@@ -45,6 +46,7 @@ Route.group(() => {
     Route.post("acao/:id_acao/comissao/parecer", "AcaoController.comissaoParecer"); // Presidente da comissão enviar parecer
     Route.post("acao/:id_acao/plenario/votos", "AcaoController.plenarioVotos"); // Registrar votos do plenario *Para concluir é na rota status=concluido
     Route.delete("acao/:id_acao", "AcaoController.destroy"); // Excluir uma ação do sistema e suas dependências (docs tbm)
+
 
     Route.get("docs", "PublicDocController.index"); // Mostrar lista de documentos publicos
     Route.post("doc", "PublicDocController.upload"); // Criar um novo doc
