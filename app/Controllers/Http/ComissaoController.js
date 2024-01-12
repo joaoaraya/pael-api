@@ -235,8 +235,8 @@ class ComissaoController {
         }
     }
 
-    /* Atualizar dados da comissão */
-    async update({ auth, params, request, response }) {
+    /* Atualizar Nome da comissão */
+    async updateNome({ auth, params, request, response }) {
         try {
             // O usuário logado é Presidente ou Presidente da comissão?
             const isUserPresidente = await checkIsUserPresidente(auth, response);
@@ -247,13 +247,17 @@ class ComissaoController {
             }
 
 
-            const data = request.only(["nm_comissao", "ic_ativo"]);
+            const data = request.only(["nm_comissao"]);
 
             // A comissão existe?
             const comissaoExists = await Comissao.query().where("id", params.id_comissao).first();
 
             if (!comissaoExists) {
                 return response.status(404).send({ response: "error", message: "Comissão não encontrada" });
+            }
+
+            if (!data.nm_comissao) {
+                return response.status(204).send({ response: "error", message: "Nenhum dado informado" });
             }
 
             // Renomear comissão
@@ -276,22 +280,53 @@ class ComissaoController {
                 }
             }
 
-            // Ativar ou desativar comissão
-            if (data.ic_ativo !== undefined) {
-                const setComissao = await Comissao.query()
-                    .where("id", params.id_comissao)
-                    .update({ ic_ativo: data.ic_ativo });
+            return response.status(200).send({ response: "sucess", message: "Nome da Comissão atualizada" });
+        }
+        catch (error) {
+            console.error(error);
+            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+        }
+    }
 
-                if (!setComissao) {
-                    return response.status(422).send({ response: "error", message: "Não foi possível alterar a atividade da comissão" });
-                }
+    /* Atualizar status para ativo ou inativo */
+    async updateAtivo({ auth, params, response }) {
+        try {
+            // O usuário logado é Presidente ou Presidente da comissão?
+            const isUserPresidente = await checkIsUserPresidente(auth, response);
+            const isUserPresidenteComissao = await checkIsUserPresidenteComissao(params.id_comissao, auth);
+
+            if (!isUserPresidente && !isUserPresidenteComissao) {
+                return response.status(403).send({ response: "error", message: "Permição negada! Ação exclusiva dos Presidentes" });
             }
 
-            if (!data.ic_ativo && !data.nm_comissao) {
-                return response.status(204).send({ response: "error", message: "Nenhum dado informado" });
+            // A comissão existe?
+            const comissaoExists = await Comissao.query().where("id", params.id_comissao).first();
+
+            if (!comissaoExists) {
+                return response.status(404).send({ response: "error", message: "Comissão não encontrada" });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Comissão atualizada com sucesso" });
+            if (!["true", "false"].includes(params.ic_ativo)) {
+                return response.status(400).send({ response: "error", message: "Parametro inválido" });
+            }
+
+            // Desativar comissão
+            if (params.ic_ativo === false) {
+                // A comissão tem ações pendentes?
+
+
+
+            }
+
+            const setComissao = await Comissao.query()
+                .where("id", params.id_comissao)
+                .update({ ic_ativo: params.ic_ativo ? 1 : 0 });
+
+            if (!setComissao) {
+                return response.status(422).send({ response: "error", message: "Não foi possível alterar a atividade da comissão" });
+            }
+
+            return response.status(200).send({ response: "sucess", message: "Comissão atualizada" });
         }
         catch (error) {
             console.error(error);
@@ -343,6 +378,8 @@ class ComissaoController {
     async setUserPresidente({ auth, params, response }) {
 
     }
+
+
 }
 
 module.exports = ComissaoController

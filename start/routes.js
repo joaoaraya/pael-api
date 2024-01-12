@@ -26,7 +26,8 @@ Route.group(() => {
 
     Route.get("comissoes", "ComissaoController.index"); // Mostrar todas comissões
     Route.get("comissao/:id_comissao", "ComissaoController.show"); // Mostrar dados de uma comissão
-    Route.put("comissao/:id_comissao", "ComissaoController.update"); // Atualizar comissão
+    Route.put("comissao/:id_comissao", "ComissaoController.updateNome"); // Atualizar nome da comissão
+    Route.put("comissao/:id_comissao/ativa=:ic_ativo", "ComissaoController.updateAtivo"); // Atualizar nome da comissão
     Route.post("comissao", "ComissaoController.store"); // Criar comissão
 
     Route.post("comissao/:id_comissao", "ComissaoController.addUser"); // Adicionar membro na comissão

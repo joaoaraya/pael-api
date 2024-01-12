@@ -59,7 +59,7 @@ class AcaoController {
                 }
 
                 if (acao.nm_tipo === "emenda") {
-                    acaoTitulo = "emenda a projeto";
+                    acaoTitulo = "emenda de proposta";
                 }
 
                 if (acao.nm_tipo === "licenca") {
@@ -132,7 +132,7 @@ class AcaoController {
                 }
 
                 if (acao.nm_tipo === "emenda") {
-                    acaoTitulo = "emenda a projeto";
+                    acaoTitulo = "emenda de proposta";
                 }
 
                 if (acao.nm_tipo === "licenca") {
@@ -207,7 +207,7 @@ class AcaoController {
                 }
 
                 if (acao.nm_tipo === "emenda") {
-                    acaoTitulo = "emenda a projeto";
+                    acaoTitulo = "emenda de proposta";
                 }
 
                 if (acao.nm_tipo === "licenca") {
@@ -452,7 +452,7 @@ class AcaoController {
                 const acaoPlenarioVotos = await AcaoPlenarioVotos.query().where("id_acao", acao.id).first();
 
                 // Caso for encontrado dados em cada tabela, inseri-los em objetos
-                data.titulo = "emenda a projetos"
+                data.titulo = "emenda de proposta"
 
                 let conteudoEmenda = {
                     idPropostaVinculada: acaoEmenda.id_acao_da_proposta,
@@ -518,6 +518,8 @@ class AcaoController {
                         return response.status(404).send({ response: "error", message: "Pedido de licença ausente" });
                     }
 
+                    data.titulo = "pedido de licença"
+
                     data.conteudoLicenca = {
                         motivo: acaoLicenca.ds_motivo,
                         diasAfastamento: acaoLicenca.nr_dias_afastamento
@@ -532,6 +534,8 @@ class AcaoController {
                     if (!acaoRenuncia) {
                         return response.status(404).send({ response: "error", message: "Pedido de renúncia ausente" });
                     }
+
+                    data.titulo = "pedido de renúncia"
 
                     data.conteudoRenuncia = { textoFormal: acaoRenuncia.ds_motivo }
                 }
@@ -930,7 +934,7 @@ class AcaoController {
             }
 
 
-            // --- Ação de Emenda a Projeto --- 
+            // --- Ação de Emenda de Proposta --- 
             if (acaoTipo === "emenda") {
 
                 // Enviar ajuste para o autor (Ação do Presidente)
