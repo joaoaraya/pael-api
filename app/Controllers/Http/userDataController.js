@@ -99,11 +99,6 @@ class UserDataController {
             const isUser = await checkIsSameUser(idCim, auth, response);
             const isUserPresidente = await checkIsUserPresidente(auth, response);
 
-            if (!isUser && !isUserPresidente) {
-                return response.status(403).send({ response: "error", message: "Permição negada" });
-            }
-
-            // Quais colunas mostrar?
             const selectedColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"];
             let userData = await UserData.query().select(selectedColumns).where("id_cim", idCim).first();
 
@@ -111,42 +106,46 @@ class UserDataController {
                 return response.status(404).send({ response: "error", message: "Dados do usuário não encontrados" });
             }
 
-            // Adicionar o histórico de cargos para o usuário
-            const userHistories = await UserHistory.query()
-                .select("nm_cargo", "dt_cargo_nomeacao", "dt_cargo_termino")
-                .where("id_cim", idCim)
-                .orderBy("dt_cargo_termino", "desc")
-                .fetch();
-
-            let cargos = [];
-
-            if (userHistories) {
-                const formatDate = (date) => (date ? format(new Date(date), 'dd/MM/yyyy') : null);
-
-                cargos = userHistories.toJSON().map(cargo => ({
-                    nome: cargo.nm_cargo,
-                    dataNomeacao: formatDate(cargo.dt_cargo_nomeacao),
-                    dataTermino: formatDate(cargo.dt_cargo_termino)
-                }));
-            }
-
-            const data = {
+            const user = {
                 nome: userData.nm_pessoa,
                 cim: userData.id_cim,
                 loja: userData.nm_loja,
                 lojaNumero: userData.id_loja,
                 cargo: userData.nm_cargo,
-                ativo: userData.ic_ativo,
-                situacao: userData.ds_situacao,
-                cpf: userData.nr_cpf,
-                email: userData.ds_email,
-                celular: userData.nr_celular,
-                cimSuplente: userData.id_cim_suplente,
-                nomeSuplente: userData.nm_suplente,
-                cargos: cargos
+                ativo: userData.ic_ativo === 1,
+                situacao: userData.ds_situacao
             }
 
-            return response.status(200).send(data);
+            // Mostrar mais dados para o dono do perfil ou Presidente?
+            if (isUser || isUserPresidente) {
+                // Adicionar o histórico de cargos para o usuário
+                const userHistories = await UserHistory.query()
+                    .select("nm_cargo", "dt_cargo_nomeacao", "dt_cargo_termino")
+                    .where("id_cim", idCim)
+                    .orderBy("dt_cargo_termino", "desc")
+                    .fetch();
+
+                let cargos = [];
+
+                if (userHistories) {
+                    const formatDate = (date) => (date ? format(new Date(date), 'dd/MM/yyyy') : null);
+
+                    cargos = userHistories.toJSON().map(cargo => ({
+                        nome: cargo.nm_cargo,
+                        dataNomeacao: formatDate(cargo.dt_cargo_nomeacao),
+                        dataTermino: formatDate(cargo.dt_cargo_termino)
+                    }));
+                }
+
+                user.cpf = userData.nr_cpf;
+                user.email = userData.ds_email;
+                user.celular = userData.nr_celular;
+                user.cimSuplente = userData.id_cim_suplente;
+                user.nomeSuplente = userData.nm_suplente;
+                user.cargos = cargos;
+            }
+
+            return response.status(200).send(user);
         }
         catch (error) {
             console.error(error);

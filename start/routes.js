@@ -2,7 +2,9 @@
 
 const Route = use('Route');
 
+
 Route.post("user/register", "AuthController.register"); // Cadastrar usuário (MUDAR SÓ O PRESIDENTE PODE REGISTRAR NOVOS USUARIOS)
+
 Route.post("user/login", "AuthController.login"); // Logar usuário
 
 Route.get("user/:id_cim/picture/:size", "UserDataPictureController.show"); // Mostrar foto de perfil
