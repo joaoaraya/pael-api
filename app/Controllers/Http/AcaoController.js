@@ -407,7 +407,7 @@ class AcaoController {
                         }
                     }));
 
-                    if (conteudoProposta.length) {
+                    if (emendasVinculadas.length) {
                         conteudoProposta.emendasVinculadas = emendasVinculadas;
                     }
                 }
