@@ -1286,7 +1286,7 @@ class AcaoController {
             // Enviar votos
             const data = {
                 id_acao: acao.id,
-                nr_votos_a_favor: request.input("Afavor"),
+                nr_votos_a_favor: request.input("aFavor"),
                 nr_votos_contra: request.input("contra"),
                 nr_votos_abstencao: request.input("abstencao")
             }
