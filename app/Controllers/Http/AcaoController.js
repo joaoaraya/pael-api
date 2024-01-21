@@ -732,7 +732,7 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoProposta.query().where("id_acao", acao.id).update(data.proposta);
 
-                    return response.status(200).send({ response: "sucess", message: "Ação atualizada" });
+                    return response.status(200).send({ response: "sucess", message: "Ajustes enviados para o autor" });
                 }
 
                 // Enivar ação para redação de análise do Presidente (Ação do Autor)
@@ -758,7 +758,7 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoProposta.query().where("id_acao", acao.id).update(data.proposta);
 
-                    return response.status(200).send({ response: "sucess", message: "Ação atualizada" });
+                    return response.status(200).send({ response: "sucess", message: "Ajustes enviados para revisão" });
                 }
 
                 // Enviar ação para a pauta (Ação do Presidente)
@@ -779,7 +779,7 @@ class AcaoController {
                         }
 
                         await Acao.query().where("id", acao.id).update(data);
-                        return response.status(200).send({ response: "sucess", message: "Ação atualizada" });
+                        return response.status(200).send({ response: "sucess", message: "Ação movida para a pauta" });
                     }
 
                     // Registrar uma assinatura (Todos usuários exceto o autor)
@@ -960,7 +960,7 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoEmenda.query().where("id_acao", acao.id).update(data.emenda);
 
-                    return response.status(200).send({ response: "sucess", message: "Ação atualizada" });
+                    return response.status(200).send({ response: "sucess", message: "Ajustes enviados para o autor" });
                 }
 
                 // Enivar ação para redação de análise do Presidente (Ação do Autor)
@@ -994,7 +994,7 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoEmenda.query().where("id_acao", acao.id).update(data.emenda);
 
-                    return response.status(200).send({ response: "sucess", message: "Ação atualizada" });
+                    return response.status(200).send({ response: "sucess", message: "Ajustes enviados para revisão" });
                 }
 
                 // Enviar ação para uma ou mais comissões (Ação do Presidente)

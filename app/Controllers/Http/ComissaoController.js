@@ -9,12 +9,15 @@ const User = use('App/Models/User');
 class ComissaoController {
 
     /* Mostrar dados de todas as comissões */
-    async index({ response }) {
+    async index({ auth, response }) {
         try {
+            // O usuário logado é o Presidente?
+            const isUserPresidente = await checkIsUserPresidente(auth, response);
+
             // Listar todas comissões ativas em ordem alfabetica
             const comissoes = await Comissao.query()
-                .select("id", "nm_comissao")
-                .where("ic_ativo", 1)
+                .select("id", "nm_comissao", "ic_ativo")
+                .where(isUserPresidente ? {} : { "ic_ativo": 1 })
                 .orderBy("nm_comissao", "asc")
                 .fetch();
 
@@ -58,6 +61,7 @@ class ComissaoController {
                 return {
                     id: comissao.id,
                     nome: comissao.nm_comissao,
+                    ativa: comissao.ic_ativo === 1,
                     membros: [...membros.filter(membro => membro.presidente), ...todosMembros]
                 }
             }));
