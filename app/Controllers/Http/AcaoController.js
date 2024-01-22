@@ -906,16 +906,18 @@ class AcaoController {
                         return response.status(400).send({ response: "error", message: "Status final inválido" });
                     }
 
-                    // Se finalizar ação com o status atual em...
-                    if (statusFinal === "aprovado" && acaoStatusAtual !== "plenario") {
-                        return response.status(400).send({ response: "error", message: "Não é possível aprovar ação antes do plenário" });
-                    }
+                    // Se aprovar ação com o status atual fora do plenario...
+                    if (statusFinal === "aprovado") {
+                        if (acaoStatusAtual !== "plenario") {
+                            return response.status(400).send({ response: "error", message: "Não é possível aprovar ação antes do plenário" });
+                        }
 
-                    // Foi registrado votos do plenário?
-                    const plenarioVotos = await AcaoPlenarioVotos.query().where("id_acao", acao.id).first();
+                        // Foi registrado votos do plenário?
+                        const plenarioVotos = await AcaoPlenarioVotos.query().where("id_acao", acao.id).first();
 
-                    if (!plenarioVotos) {
-                        return response.status(400).send({ response: "error", message: "Não é possível aprovar ação sem os votos do plenário" });
+                        if (!plenarioVotos) {
+                            return response.status(400).send({ response: "error", message: "Não é possível aprovar ação sem os votos do plenário" });
+                        }
                     }
 
                     const data = {
@@ -1079,16 +1081,18 @@ class AcaoController {
                         return response.status(400).send({ response: "error", message: "Status final inválido" });
                     }
 
-                    // Se finalizar ação com o status atual em...
-                    if (statusFinal === "aprovado" && acaoStatusAtual !== "plenario") {
-                        return response.status(400).send({ response: "error", message: "Não é possível aprovar ação antes do plenário" });
-                    }
+                    // Se aprovar ação com o status atual fora do plenario...
+                    if (statusFinal === "aprovado") {
+                        if (acaoStatusAtual !== "plenario") {
+                            return response.status(400).send({ response: "error", message: "Não é possível aprovar ação antes do plenário" });
+                        }
 
-                    // Foi registrado votos do plenário?
-                    const plenarioVotos = await AcaoPlenarioVotos.query().where("id_acao", acao.id).first();
+                        // Foi registrado votos do plenário?
+                        const plenarioVotos = await AcaoPlenarioVotos.query().where("id_acao", acao.id).first();
 
-                    if (!plenarioVotos) {
-                        return response.status(400).send({ response: "error", message: "Não é possível aprovar ação sem os votos do plenário" });
+                        if (!plenarioVotos) {
+                            return response.status(400).send({ response: "error", message: "Não é possível aprovar ação sem os votos do plenário" });
+                        }
                     }
 
                     const data = {
