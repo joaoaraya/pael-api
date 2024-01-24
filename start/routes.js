@@ -65,7 +65,6 @@ Route.group(() => {
 
     Route.put("user/:id_cim/password", "UserDataController.updatePassword"); // Mudar senha de um usuário (em caso de emergencia)
     //Route.put("user/cim", "UserDataController."); // Trocar um ID_CIM no banco de dados todo (inclusive em fotos e rotas de imagens)
-    //Route.post("login/suporte", "AuthController."); // Login para um usuário suporte + acesso total a ele
 
 }).middleware(['auth']);
 

@@ -15,7 +15,7 @@ async function checkIsSameUser(idCim, auth, response) {
     return auth.user.id_cim === user.id_cim;
 }
 
-// Verificar se o usuário autenticado é Presidente
+// Verificar se o usuário autenticado é Presidente ou Suporte
 async function checkIsUserPresidente(auth, response) {
     // Mostrar o "id_cim" do usuario com o "nm_cargo" = PRESIDENTE
     const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
@@ -24,8 +24,8 @@ async function checkIsUserPresidente(auth, response) {
         return response.status(404).send({ response: "error", message: "Presidente ausente no sistema" });
     }
 
-    // Verificar se o "id_cim" do usuário autenticado é o mesmo "id_cim" do usuario Presidente
-    return auth.user.id_cim === userPresidente.id_cim;
+    // Verificar se o "id_cim" do usuário autenticado é o mesmo "id_cim" do usuario Presidente ou do Suporte
+    return auth.user.id_cim === userPresidente.id_cim || auth.user.id_cim === "000000"
 }
 
 // Verificar se o usuário autenticado é Presidente da Comissão

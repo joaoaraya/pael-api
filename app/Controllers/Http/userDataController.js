@@ -33,52 +33,58 @@ class UserDataController {
 
             // Se eu for o usuário com o cargo de Presidente
             if (isUserPresidente) {
+
                 // Adicionar histórico de cargos para cada usuário listado
-                userData = await Promise.all(userData.rows.map(async (user) => {
-                    const userHistories = await UserHistory.query()
-                        .select("nm_cargo", "dt_cargo_nomeacao", "dt_cargo_termino")
-                        .where("id_cim", user.id_cim)
-                        .orderBy("dt_cargo_termino", "desc")
-                        .fetch();
+                userData = await Promise.all(userData.rows
+                    .filter(user => !["000000"].includes(user.id_cim)) // Ignorar o usuario Suporte
+                    .map(async (user) => {
 
-                    if (userHistories) {
-                        const formatDate = (date) => (date ? format(new Date(date), 'dd/MM/yyyy') : null);
+                        const userHistories = await UserHistory.query()
+                            .select("nm_cargo", "dt_cargo_nomeacao", "dt_cargo_termino")
+                            .where("id_cim", user.id_cim)
+                            .orderBy("dt_cargo_termino", "desc")
+                            .fetch();
 
-                        const cargos = userHistories.toJSON().map(cargo => ({
-                            nome: cargo.nm_cargo,
-                            dataNomeacao: formatDate(cargo.dt_cargo_nomeacao),
-                            dataTermino: formatDate(cargo.dt_cargo_termino)
-                        }));
+                        if (userHistories) {
+                            const formatDate = (date) => (date ? format(new Date(date), 'dd/MM/yyyy') : null);
 
-                        return {
-                            nome: user.nm_pessoa,
-                            cim: user.id_cim,
-                            loja: user.nm_loja,
-                            lojaNumero: user.id_loja,
-                            cargo: user.nm_cargo,
-                            ativo: user.ic_ativo === 1,
-                            situacao: user.ds_situacao,
-                            cpf: user.nr_cpf,
-                            email: user.ds_email,
-                            celular: user.nr_celular,
-                            cimSuplente: user.id_cim_suplente,
-                            nomeSuplente: user.nm_suplente,
-                            cargos: cargos
+                            const cargos = userHistories.toJSON().map(cargo => ({
+                                nome: cargo.nm_cargo,
+                                dataNomeacao: formatDate(cargo.dt_cargo_nomeacao),
+                                dataTermino: formatDate(cargo.dt_cargo_termino)
+                            }));
+
+                            return {
+                                nome: user.nm_pessoa,
+                                cim: user.id_cim,
+                                loja: user.nm_loja,
+                                lojaNumero: user.id_loja,
+                                cargo: user.nm_cargo,
+                                ativo: user.ic_ativo === 1,
+                                situacao: user.ds_situacao,
+                                cpf: user.nr_cpf,
+                                email: user.ds_email,
+                                celular: user.nr_celular,
+                                cimSuplente: user.id_cim_suplente,
+                                nomeSuplente: user.nm_suplente,
+                                cargos: cargos
+                            }
                         }
-                    }
-                }));
+                    }));
             }
             // Se eu for o usuário comum
             else {
-                userData = userData.rows.map(user => ({
-                    nome: user.nm_pessoa,
-                    cim: user.id_cim,
-                    loja: user.nm_loja,
-                    lojaNumero: user.id_loja,
-                    cargo: user.nm_cargo,
-                    ativo: user.ic_ativo === 1,
-                    situacao: user.ds_situacao
-                }));
+                userData = userData.rows
+                    .filter(user => !["000000"].includes(user.id_cim)) // Ignorar o usuario Suporte
+                    .map(user => ({
+                        nome: user.nm_pessoa,
+                        cim: user.id_cim,
+                        loja: user.nm_loja,
+                        lojaNumero: user.id_loja,
+                        cargo: user.nm_cargo,
+                        ativo: user.ic_ativo === 1,
+                        situacao: user.ds_situacao
+                    }));
             }
 
             return userData;
