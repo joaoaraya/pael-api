@@ -1178,7 +1178,7 @@ class AcaoController {
             const isUser = await checkIsSameUser(acao.id_cim_autor, auth, response);
 
             if (isUser) {
-                return response.status(403).send({ response: "error", message: "O autor não pode assinar sua própria ação" });
+                return response.status(403).send({ response: "error", message: "Não é permitido assinar a própria ação" });
             }
 
             // O usuário ja assinou?
@@ -1188,7 +1188,7 @@ class AcaoController {
                 .first();
 
             if (assinatura) {
-                return response.status(403).send({ response: "error", message: "Assinatura já registrada" });
+                return response.status(403).send({ response: "error", message: "Sua assinatura já está presente" });
             }
 
             // Registrar assinatura
@@ -1198,7 +1198,7 @@ class AcaoController {
             }
 
             await AcaoAssinaturas.create(data);
-            return response.status(200).send({ response: "sucess", message: "Assinatura registrada" });
+            return response.status(200).send({ response: "sucess", message: "Sua assinatura foi registrada" });
         }
         catch (error) {
             console.error(error);
@@ -1297,7 +1297,7 @@ class AcaoController {
 
             await AcaoPlenarioVotos.create(data);
 
-            return response.status(200).send({ response: "sucess", message: "Votos enviados" });
+            return response.status(200).send({ response: "sucess", message: "Votação registrada" });
         }
         catch (error) {
             console.error(error);
