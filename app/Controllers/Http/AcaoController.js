@@ -395,6 +395,8 @@ class AcaoController {
                     }
                 }
 
+                conteudoProposta.aceitarEmendas = acaoProposta.ic_aceitar_emenda === 1;
+
                 if (acaoEmenda) {
                     // Para cada 'id_acao_da_proposta' encontrado na tabela, buscar dados de cada emenda 'id_acao' na tabela acao
                     const emendasVinculadas = await Promise.all(acaoEmenda.toJSON().map(async (emendaVinculada) => {
