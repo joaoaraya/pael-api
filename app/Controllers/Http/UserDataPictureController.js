@@ -16,12 +16,12 @@ class UserDataPictureController {
 
             // O usuário existe?
             if (!user) {
-                return response.status(404).send({ response: "error", message: "Usuário não encontrado" });
+                return response.status(404).send({ response: "error", message: "Usuário não encontrado!" });
             }
 
             // Os dados do usuário existem?
             if (!userData) {
-                return response.status(404).send({ response: "error", message: "Dados do usuário não encontrados" });
+                return response.status(404).send({ response: "error", message: "Dados do usuário não encontrados!" });
             }
 
             // O usuário logado é o dono do perfil ou Presidente?
@@ -29,7 +29,7 @@ class UserDataPictureController {
             const isUserPresidente = await checkIsUserPresidente(auth, response);
 
             if (!isUser && !isUserPresidente) {
-                return response.status(403).send({ response: "error", message: "Permição negada" });
+                return response.status(403).send({ response: "error", message: "Permição negada!" });
             }
 
 
@@ -43,7 +43,7 @@ class UserDataPictureController {
             const imageFile = request.file("profile_picture", imageProps);
 
             if (!imageFile) {
-                return response.status(400).send({ response: "error", message: "Arquivo de imagem inválido" });
+                return response.status(400).send({ response: "error", message: "Arquivo de imagem inválido!" });
             }
 
             const imageName = `profile_picture_cim_${user.id_cim}.` + imageFile.extname;
@@ -55,7 +55,7 @@ class UserDataPictureController {
                 await imageFile.move(fullImagePath, { name: imageName, overwrite: true });
 
                 if (!imageFile.moved()) {
-                    return response.status(500).send({ response: "error", message: "Erro ao salvar a imagem no servidor" });
+                    return response.status(500).send({ response: "error", message: "Erro ao salvar a imagem no servidor!" });
                 }
 
                 // Otimizar, redimensionar e cortar imagem
@@ -80,7 +80,7 @@ class UserDataPictureController {
                 // Apagar arquivo original (liberar espaço)
                 await Drive.delete(fullImagePath + imageName);
 
-                return response.status(200).send({ response: "success", message: "Imagem atualizada" });
+                return response.status(200).send({ response: "success", message: "Imagem atualizada!" });
             }
             catch (error) {
                 return response.status(500).send({ error: "Erro ao fazer o upload da imagem" });
@@ -88,7 +88,7 @@ class UserDataPictureController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -98,7 +98,7 @@ class UserDataPictureController {
             const userData = await UserData.query().where(tb_column, params.id_cim).first();
 
             if (!userData) {
-                return response.status(404).send({ response: "error", message: "Dados do usuário não encontrados" });
+                return response.status(404).send({ response: "error", message: "Dados do usuário não encontrados!" });
             }
 
             const imagePath = `uploads/userdata/user_cim_${params.id_cim}/profile_picture/`;
@@ -109,7 +109,7 @@ class UserDataPictureController {
             const fileExists = await Drive.exists(fullImagePath);
 
             if (!fileExists) {
-                return response.status(404).send({ response: "error", message: "Imagem não encontrada" });
+                return response.status(404).send({ response: "error", message: "Imagem não encontrada!" });
             }
 
             // Retorne o caminho da imagem como resposta
@@ -117,7 +117,7 @@ class UserDataPictureController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 }

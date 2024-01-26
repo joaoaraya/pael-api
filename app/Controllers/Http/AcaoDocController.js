@@ -16,7 +16,7 @@ class AcaoDocController {
             const acao = await Acao.query().where("id", params.id_acao).first();
 
             if (!acao) {
-                return response.status(404).send({ response: "error", message: "Ação inválida" });
+                return response.status(404).send({ response: "error", message: "Ação inválida!" });
             }
 
             const docProps = {
@@ -30,7 +30,7 @@ class AcaoDocController {
             const docName = request.input("doc_name"); // nome + value
 
             if (!docFile && !docName) {
-                return response.status(400).send({ response: "error", message: "Arquivo inválido" });
+                return response.status(400).send({ response: "error", message: "Arquivo inválido!" });
             }
 
             const uuid = newUuid();
@@ -43,7 +43,7 @@ class AcaoDocController {
                 await docFile.move(fullDocPath, { name: docFileName, overwrite: true });
 
                 if (!docFile.moved()) {
-                    return response.status(500).send({ response: "error", message: "Erro ao salvar arquivo no servidor" });
+                    return response.status(500).send({ response: "error", message: "Erro ao salvar arquivo no servidor!" });
                 }
 
                 // Criar nome do documento no banco de dados
@@ -54,7 +54,7 @@ class AcaoDocController {
                 }
                 await AcaoDocs.create(docData);
 
-                return response.status(200).send({ response: "success", message: "Arquivo salvo com sucesso", details: docData });
+                return response.status(200).send({ response: "success", message: "Arquivo salvo com sucesso!", details: docData });
             }
             catch (error) {
                 return response.status(500).send({ error: "Erro ao fazer o upload do arquivo" });
@@ -63,7 +63,7 @@ class AcaoDocController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -74,7 +74,7 @@ class AcaoDocController {
             const acao = await Acao.query().where("id", params.id_acao).first();
 
             if (!acao) {
-                return response.status(404).send({ response: "error", message: "Ação inválida" });
+                return response.status(404).send({ response: "error", message: "Ação inválida!" });
             }
 
             // O arquivo existe?
@@ -85,7 +85,7 @@ class AcaoDocController {
             const fileExists = await Drive.exists(fullDocPath);
 
             if (!fileExists) {
-                return response.status(404).send({ response: "error", message: "Arquivo não encontrado" });
+                return response.status(404).send({ response: "error", message: "Arquivo não encontrado!" });
             }
 
             // Retorne o caminho do arquivo como resposta
@@ -93,7 +93,7 @@ class AcaoDocController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 }

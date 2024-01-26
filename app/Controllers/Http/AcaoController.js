@@ -29,14 +29,14 @@ class AcaoController {
 
             // Status existe?
             if (!["todos", "pendente", "redacao", "pauta", "comissao", "plenario", "concluido"].includes(acaoStatusAtual)) {
-                return response.status(400).send({ response: "error", message: "Filtro inválido" });
+                return response.status(400).send({ response: "error", message: "Filtro inválido!" });
             }
 
             // Mostrar todas ações em ordem de ultima atualização
             const acoes = await Acao.query().orderBy('updated_at', 'desc').fetch();
 
             if (!acoes) {
-                return response.status(404).send({ response: "warning", message: "Nenhuma ação encontrada" });
+                return response.status(404).send({ response: "warning", message: "Nenhuma ação encontrada!" });
             }
 
             let data = [];
@@ -94,7 +94,7 @@ class AcaoController {
             }));
 
             if (!acoesCompletas) {
-                return response.status(422).send({ response: "error", message: "Não foi possível listar ações" });
+                return response.status(422).send({ response: "error", message: "Não foi possível listar ações!" });
             }
 
             // Organizar resultado por ultima atualização
@@ -104,7 +104,7 @@ class AcaoController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -117,7 +117,7 @@ class AcaoController {
             const acoes = await Acao.query().where("id_cim_autor", userData.id_cim).orderBy('updated_at', 'desc').fetch();
 
             if (!acoes) {
-                return response.status(404).send({ response: "warning", message: "Nenhuma ação encontrada" });
+                return response.status(404).send({ response: "warning", message: "Nenhuma ação encontrada!" });
             }
 
             let data = [];
@@ -160,7 +160,7 @@ class AcaoController {
             }));
 
             if (!acoesCompletas) {
-                return response.status(422).send({ response: "error", message: "Não foi possível listar ações" });
+                return response.status(422).send({ response: "error", message: "Não foi possível listar ações!" });
             }
 
             // Organizar resultado por ultima atualização
@@ -170,7 +170,7 @@ class AcaoController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -181,7 +181,7 @@ class AcaoController {
             const acoes = await Acao.query().where("ic_ativo", 1).orderBy('updated_at', 'desc').fetch();
 
             if (!acoes) {
-                return response.status(404).send({ response: "warning", message: "Nenhuma ação encontrada" });
+                return response.status(404).send({ response: "warning", message: "Nenhuma ação encontrada!" });
             }
 
             // O usuário é Presidente?
@@ -290,7 +290,7 @@ class AcaoController {
             }));
 
             if (!acoesCompletas) {
-                return response.status(422).send({ response: "error", message: "Não foi possível listar ações" });
+                return response.status(422).send({ response: "error", message: "Não foi possível listar ações!" });
             }
 
             // Organizar resultado por ultima atualização
@@ -300,7 +300,7 @@ class AcaoController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -311,7 +311,7 @@ class AcaoController {
             const acao = await Acao.query().where("id", params.id_acao).first();
 
             if (!acao) {
-                return response.status(404).send({ response: "error", message: "Ação inválida" });
+                return response.status(404).send({ response: "error", message: "Ação não encontrada!" });
             }
 
             let data = {
@@ -335,7 +335,7 @@ class AcaoController {
                 const acaoProposta = await AcaoProposta.query().where("id_acao", acao.id).first();
 
                 if (!acaoProposta) {
-                    return response.status(404).send({ response: "error", message: "Proposta ausente" });
+                    return response.status(404).send({ response: "error", message: "Proposta ausente!" });
                 }
 
                 // Buscar dados de cada tabela pelo ID da ação
@@ -443,7 +443,7 @@ class AcaoController {
                 const acaoEmenda = await AcaoEmenda.query().where("id_acao", acao.id).first();
 
                 if (!acaoEmenda) {
-                    return response.status(404).send({ response: "error", message: "Emenda ausente" });
+                    return response.status(404).send({ response: "error", message: "Emenda ausente!" });
                 }
 
                 // Buscar dados de cada tabela pelo ID da ação
@@ -506,7 +506,7 @@ class AcaoController {
                 const isUserPresidente = await checkIsUserPresidente(auth, response);
 
                 if (!isUser && !isUserPresidente) {
-                    return response.status(403).send({ response: "error", message: "Permição negada" });
+                    return response.status(403).send({ response: "error", message: "Permição negada!" });
                 }
 
                 // Pedido de Licença 
@@ -515,7 +515,7 @@ class AcaoController {
                     const acaoLicenca = await AcaoLicenca.query().where("id_acao", acao.id).first();
 
                     if (!acaoLicenca) {
-                        return response.status(404).send({ response: "error", message: "Pedido de licença ausente" });
+                        return response.status(404).send({ response: "error", message: "Pedido de licença ausente!" });
                     }
 
                     data.titulo = "pedido de licença"
@@ -532,7 +532,7 @@ class AcaoController {
                     const acaoRenuncia = await AcaoRenuncia.query().where("id_acao", acao.id).first();
 
                     if (!acaoRenuncia) {
-                        return response.status(404).send({ response: "error", message: "Pedido de renúncia ausente" });
+                        return response.status(404).send({ response: "error", message: "Pedido de renúncia ausente!" });
                     }
 
                     data.titulo = "pedido de renúncia"
@@ -545,7 +545,7 @@ class AcaoController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", details: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", details: error });
         }
     }
 
@@ -562,7 +562,7 @@ class AcaoController {
 
             // A ação tem esses tipos no parametro?
             if (!["proposta", "emenda", "licenca", "renuncia"].includes(acaoTipo)) {
-                return response.status(400).send({ response: "error", message: "Ação inválida" });
+                return response.status(400).send({ response: "error", message: "Ação inválida!" });
             }
 
             // Dados base das ações
@@ -605,17 +605,17 @@ class AcaoController {
                 const acaoProposta = await Acao.query().where("id", data.ememnda.id_acao_da_proposta).first();
 
                 if (!acaoProposta) {
-                    return response.status(400).send({ response: "error", message: "Proposta inválida" });
+                    return response.status(400).send({ response: "error", message: "Proposta inválida!" });
                 }
 
                 // A proposta ainda está ativa?
                 if (!acaoProposta.ic_ativo) {
-                    return response.status(400).send({ response: "error", message: "Proposta inativa" });
+                    return response.status(400).send({ response: "error", message: "Proposta inativa!" });
                 }
 
                 // A proposta está com o autor ou em plenário?
                 if (["autor", "plenario"].includes(acaoProposta.ds_status_atual)) {
-                    return response.status(400).send({ response: "error", message: "Não é possivel criar emendas no status atual da proposta" });
+                    return response.status(400).send({ response: "error", message: "Não é possivel criar emendas no status atual da proposta!" });
                 }
 
                 // A proposta aceita emendas?
@@ -625,7 +625,7 @@ class AcaoController {
                     .first();
 
                 if (!propostaAceitaEmendas) {
-                    return response.status(400).send({ response: "error", message: "Proposta não aceita emendas" });
+                    return response.status(400).send({ response: "error", message: "Proposta não aceita emendas!" });
                 }
 
                 await newAcaoTipo(data.ememnda, AcaoEmenda);
@@ -643,7 +643,7 @@ class AcaoController {
                     .first();
 
                 if (acaoPendente) {
-                    return response.status(422).send({ response: "error", message: "Pedido ainda pendente" });
+                    return response.status(422).send({ response: "error", message: "Pedido ainda pendente!" });
                 }
 
                 // Mudar o status da ação para:
@@ -673,11 +673,11 @@ class AcaoController {
 
             await Acao.create(data.acao);
 
-            return response.status(200).send({ response: "sucess", message: "Ação criada com sucesso", details: data });
+            return response.status(200).send({ response: "sucess", message: "Ação criada com sucesso!", details: data });
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -688,7 +688,7 @@ class AcaoController {
             const acao = await Acao.query().where("id", params.id_acao).first();
 
             if (!acao) {
-                return response.status(400).send({ response: "error", message: "Ação inválida" });
+                return response.status(400).send({ response: "error", message: "Ação inválida!" });
             }
 
             // O usuário logado é o autor da ação ou Presidente?
@@ -713,11 +713,11 @@ class AcaoController {
                 if (acaoStatus === "autor") {
                     // Só pode atualizar o status para "autor" se o atual for "redacao"
                     if (acaoStatusAtual !== "redacao") {
-                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para o autor fora da redação" });
+                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para o autor fora da redação!" });
                     }
 
                     if (!isUserPresidente) {
-                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente" });
+                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente!" });
                     }
 
                     const data = {
@@ -732,18 +732,18 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoProposta.query().where("id_acao", acao.id).update(data.proposta);
 
-                    return response.status(200).send({ response: "sucess", message: "Ajustes enviados para o autor" });
+                    return response.status(200).send({ response: "sucess", message: "Ajustes enviados para o autor!" });
                 }
 
                 // Enivar ação para redação de análise do Presidente (Ação do Autor)
                 else if (acaoStatus === "redacao") {
                     // Só pode atualizar o status para "redacao" se o atual for "autor"
                     if (acaoStatusAtual !== "autor") {
-                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para redação se não estiver com o autor" });
+                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para redação se não estiver com o autor!" });
                     }
 
                     if (!isUser) {
-                        return response.status(403).send({ response: "error", message: "Ação exclusiva do autor" });
+                        return response.status(403).send({ response: "error", message: "Ação exclusiva do autor!" });
                     }
 
                     const data = {
@@ -758,20 +758,20 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoProposta.query().where("id_acao", acao.id).update(data.proposta);
 
-                    return response.status(200).send({ response: "sucess", message: "Ajustes enviados para revisão" });
+                    return response.status(200).send({ response: "sucess", message: "Ajustes enviados para revisão!" });
                 }
 
                 // Enviar ação para a pauta (Ação do Presidente)
                 else if (acaoStatus === "pauta") {
                     // Só pode atualizar o status para "pauta" se o atual for "redação" ou ele mesmo
                     if (!["redacao", "pauta"].includes(acaoStatusAtual)) {
-                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para pauta se não estiver em redação" });
+                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para pauta se não estiver em redação!" });
                     }
 
                     // Aprovar a ação de redação para pauta (Presidente)
                     if (acaoStatusAtual === "redacao") {
                         if (!isUserPresidente) {
-                            return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente" });
+                            return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente!" });
                         }
 
                         const data = {
@@ -779,13 +779,13 @@ class AcaoController {
                         }
 
                         await Acao.query().where("id", acao.id).update(data);
-                        return response.status(200).send({ response: "sucess", message: "Ação movida para a pauta" });
+                        return response.status(200).send({ response: "sucess", message: "Ação movida para a pauta!" });
                     }
 
                     // Registrar uma assinatura (Todos usuários exceto o autor)
                     if (acaoStatusAtual === "pauta") {
                         if (isUser) {
-                            return response.status(403).send({ response: "error", message: "O autor não pode assinar sua própria ação" });
+                            return response.status(403).send({ response: "error", message: "O autor não pode assinar sua própria ação!" });
                         }
 
                         // O usuário ja assinou?
@@ -795,7 +795,7 @@ class AcaoController {
                             .first();
 
                         if (assinatura) {
-                            return response.status(403).send({ response: "error", message: "Assinatura já registrada" });
+                            return response.status(403).send({ response: "error", message: "Assinatura já registrada!" });
                         }
 
                         const data = {
@@ -804,7 +804,7 @@ class AcaoController {
                         }
 
                         await AcaoAssinaturas.create(data);
-                        return response.status(200).send({ response: "sucess", message: "Assinatura registrada" });
+                        return response.status(200).send({ response: "sucess", message: "Assinatura registrada!" });
                     }
                 }
 
@@ -812,19 +812,19 @@ class AcaoController {
                 else if (acaoStatus === "comissao") {
                     // Só pode atualizar o status para "comissão" se o atual for "pauta" ou ele mesmo
                     if (!["pauta", "comissao"].includes(acaoStatusAtual)) {
-                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para comissão se não estiver em pauta" });
+                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para comissão se não estiver em pauta!" });
                     }
 
                     // A ação tem o mínimo de assinaturas? 
                     const assinaturasNecessarias = await checarAssinaturasNecessarias(acao);
 
                     if (!assinaturasNecessarias) {
-                        return response.status(400).send({ response: "error", message: "Quantidade de assinaturas abaixo do mínimo" });
+                        return response.status(400).send({ response: "error", message: "Quantidade de assinaturas abaixo do mínimo!" });
                     }
 
                     // Sou o Presidente?
                     if (!isUserPresidente) {
-                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente" });
+                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente!" });
                     }
 
                     // A comissão existe?
@@ -832,14 +832,14 @@ class AcaoController {
                     const comissao = await Comissao.query().select("id").where("id", id_comissao).first();
 
                     if (!comissao) {
-                        return response.status(404).send({ response: "error", message: "Comissão não encontrada" });
+                        return response.status(404).send({ response: "error", message: "Comissão não encontrada!" });
                     }
 
                     // A comissão ja foi encaminhada?
                     const comissaoEncaminhada = await AcaoComissoesEncaminhadas.query().where("id_acao", acao.id).where("id_comissao", comissao.id).first();
 
                     if (comissaoEncaminhada) {
-                        return response.status(400).send({ response: "error", message: "Comissão já encaminhada" });
+                        return response.status(400).send({ response: "error", message: "Comissão já encaminhada!" });
                     }
 
                     // Encaminhar para a comissão...
@@ -857,21 +857,21 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoComissoesEncaminhadas.create(data.comissao);
 
-                    return response.status(200).send({ response: "sucess", message: "Encaminhado para a comissão" });
+                    return response.status(200).send({ response: "sucess", message: "Encaminhado para a comissão!" });
                 }
 
                 // Enviar ação para o plenário (Ação do Presidente)
                 else if (acaoStatus === "plenario") {
                     // Só pode atualizar o status para "plenario" se o atual for "comissao" ou ele mesmo
                     if (!["comissao", "plenario"].includes(acaoStatusAtual)) {
-                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para plenário se não estiver em comissão" });
+                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para plenário se não estiver em comissão!" });
                     }
 
                     // Todas comissões deram seu parecer?
                     const pareceresNecessarios = await checarPareceresNecessarios(acao);
 
                     if (!pareceresNecessarios) {
-                        return response.status(400).send({ response: "error", message: "Aguarde todas as comissões enviarem seu parecer" });
+                        return response.status(400).send({ response: "error", message: "Aguarde todas as comissões enviarem seu parecer!" });
                     }
 
                     // Existem emendas pendentes?
@@ -879,13 +879,13 @@ class AcaoController {
                         const emendasPendentes = await checarEmendasPendentes(acao);
 
                         if (emendasPendentes) {
-                            return response.status(400).send({ response: "error", message: "Aguarde todas as emendas serem concluídas" });
+                            return response.status(400).send({ response: "error", message: "Aguarde todas as emendas serem concluídas!" });
                         }
                     }
 
                     // Sou o Presidente?
                     if (!isUserPresidente) {
-                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente" });
+                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente!" });
                     }
 
                     // Encaminhar para o plenário
@@ -894,7 +894,7 @@ class AcaoController {
                     }
 
                     await Acao.query().where("id", acao.id).update(data);
-                    return response.status(200).send({ response: "sucess", message: "Encaminhado para o plenário" });
+                    return response.status(200).send({ response: "sucess", message: "Encaminhado para o plenário!" });
                 }
 
                 // Finalizar a ação (Ação do Presidente)
@@ -903,20 +903,20 @@ class AcaoController {
                     const statusFinal = request.input("statusFinal");
 
                     if (!["aprovado", "reprovado"].includes(statusFinal)) {
-                        return response.status(400).send({ response: "error", message: "Status final inválido" });
+                        return response.status(400).send({ response: "error", message: "Status final inválido!" });
                     }
 
                     // Se aprovar ação com o status atual fora do plenario...
                     if (statusFinal === "aprovado") {
                         if (acaoStatusAtual !== "plenario") {
-                            return response.status(400).send({ response: "error", message: "Não é possível aprovar ação antes do plenário" });
+                            return response.status(400).send({ response: "error", message: "Não é possível aprovar ação antes do plenário!" });
                         }
 
                         // Foi registrado votos do plenário?
                         const plenarioVotos = await AcaoPlenarioVotos.query().where("id_acao", acao.id).first();
 
                         if (!plenarioVotos) {
-                            return response.status(400).send({ response: "error", message: "Não é possível aprovar ação sem os votos do plenário" });
+                            return response.status(400).send({ response: "error", message: "Não é possível aprovar ação sem os votos do plenário!" });
                         }
                     }
 
@@ -927,11 +927,11 @@ class AcaoController {
                     }
 
                     await Acao.query().where("id", acao.id).update(data);
-                    return response.status(200).send({ response: "sucess", message: "Ação concluída", details: data });
+                    return response.status(200).send({ response: "sucess", message: "Ação concluída!", details: data });
                 }
 
                 else {
-                    return response.status(400).send({ response: "error", message: "Status inválido" });
+                    return response.status(400).send({ response: "error", message: "Status inválido!" });
                 }
             }
 
@@ -943,11 +943,11 @@ class AcaoController {
                 if (acaoStatus === "autor") {
                     // Só pode atualizar o status para "autor" se o atual for "redacao"
                     if (acaoStatusAtual !== "redacao") {
-                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para o autor fora da redação" });
+                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para o autor fora da redação!" });
                     }
 
                     if (!isUserPresidente) {
-                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente" });
+                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente!" });
                     }
 
                     const data = {
@@ -962,18 +962,18 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoEmenda.query().where("id_acao", acao.id).update(data.emenda);
 
-                    return response.status(200).send({ response: "sucess", message: "Ajustes enviados para o autor" });
+                    return response.status(200).send({ response: "sucess", message: "Ajustes enviados para o autor!" });
                 }
 
                 // Enivar ação para redação de análise do Presidente (Ação do Autor)
                 else if (acaoStatus === "redacao") {
                     // Só pode atualizar o status para "redacao" se o atual for "autor"
                     if (acaoStatusAtual !== "autor") {
-                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para redação se não estiver com o autor" });
+                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para redação se não estiver com o autor!" });
                     }
 
                     if (!isUser) {
-                        return response.status(403).send({ response: "error", message: "Ação exclusiva do autor" });
+                        return response.status(403).send({ response: "error", message: "Ação exclusiva do autor!" });
                     }
 
                     const input = {
@@ -996,19 +996,19 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoEmenda.query().where("id_acao", acao.id).update(data.emenda);
 
-                    return response.status(200).send({ response: "sucess", message: "Ajustes enviados para revisão" });
+                    return response.status(200).send({ response: "sucess", message: "Ajustes enviados para revisão!" });
                 }
 
                 // Enviar ação para uma ou mais comissões (Ação do Presidente)
                 else if (acaoStatus === "comissao") {
                     // Só pode atualizar o status para "comissão" se o atual for "redacao" ou ele mesmo
                     if (!["redacao", "comissao"].includes(acaoStatusAtual)) {
-                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para comissão se não estiver em redação" });
+                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para comissão se não estiver em redação!" });
                     }
 
                     // Sou o Presidente?
                     if (!isUserPresidente) {
-                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente" });
+                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente!" });
                     }
 
                     // A comissão existe?
@@ -1016,14 +1016,14 @@ class AcaoController {
                     const comissao = await Comissao.query().select("id").where("id", id_comissao).first();
 
                     if (!comissao) {
-                        return response.status(404).send({ response: "error", message: "Comissão não encontrada" });
+                        return response.status(404).send({ response: "error", message: "Comissão não encontrada!" });
                     }
 
                     // A comissão ja foi encaminhada?
                     const comissaoEncaminhada = await AcaoComissoesEncaminhadas.query().where("id_acao", acao.id).where("id_comissao", comissao.id).first();
 
                     if (comissaoEncaminhada) {
-                        return response.status(400).send({ response: "error", message: "Comissão já encaminhada" });
+                        return response.status(400).send({ response: "error", message: "Comissão já encaminhada!" });
                     }
 
                     // Encaminhar para a comissão...
@@ -1041,26 +1041,26 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoComissoesEncaminhadas.create(data.comissao);
 
-                    return response.status(200).send({ response: "sucess", message: "Encaminhado para a comissão" });
+                    return response.status(200).send({ response: "sucess", message: "Encaminhado para a comissão!" });
                 }
 
                 // Enviar ação para o plenário (Ação do Presidente)
                 else if (acaoStatus === "plenario") {
                     // Só pode atualizar o status para "plenario" se o atual for "comissao" ou ele mesmo
                     if (!["comissao", "plenario"].includes(acaoStatusAtual)) {
-                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para plenário se não estiver em comissão" });
+                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para plenário se não estiver em comissão!" });
                     }
 
                     // Todas comissões deram seu parecer?
                     const pareceresNecessarios = await checarPareceresNecessarios(acao);
 
                     if (!pareceresNecessarios) {
-                        return response.status(400).send({ response: "error", message: "Aguarde todas as comissões enviarem seu parecer" });
+                        return response.status(400).send({ response: "error", message: "Aguarde todas as comissões enviarem seu parecer!" });
                     }
 
                     // Sou o Presidente?
                     if (!isUserPresidente) {
-                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente" });
+                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente!" });
                     }
 
                     // Encaminhar para o plenário
@@ -1069,7 +1069,7 @@ class AcaoController {
                     }
 
                     await Acao.query().where("id", acao.id).update(data);
-                    return response.status(200).send({ response: "sucess", message: "Encaminhado para o plenário" });
+                    return response.status(200).send({ response: "sucess", message: "Encaminhado para o plenário!" });
                 }
 
                 // Finalizar a ação (Ação do Presidente)
@@ -1078,20 +1078,20 @@ class AcaoController {
                     const statusFinal = request.input("statusFinal");
 
                     if (!["aprovado", "reprovado"].includes(statusFinal)) {
-                        return response.status(400).send({ response: "error", message: "Status final inválido" });
+                        return response.status(400).send({ response: "error", message: "Status final inválido!" });
                     }
 
                     // Se aprovar ação com o status atual fora do plenario...
                     if (statusFinal === "aprovado") {
                         if (acaoStatusAtual !== "plenario") {
-                            return response.status(400).send({ response: "error", message: "Não é possível aprovar ação antes do plenário" });
+                            return response.status(400).send({ response: "error", message: "Não é possível aprovar ação antes do plenário!" });
                         }
 
                         // Foi registrado votos do plenário?
                         const plenarioVotos = await AcaoPlenarioVotos.query().where("id_acao", acao.id).first();
 
                         if (!plenarioVotos) {
-                            return response.status(400).send({ response: "error", message: "Não é possível aprovar ação sem os votos do plenário" });
+                            return response.status(400).send({ response: "error", message: "Não é possível aprovar ação sem os votos do plenário!" });
                         }
                     }
 
@@ -1102,11 +1102,11 @@ class AcaoController {
                     }
 
                     await Acao.query().where("id", acao.id).update(data);
-                    return response.status(200).send({ response: "sucess", message: "Ação concluída", details: data });
+                    return response.status(200).send({ response: "sucess", message: "Ação concluída!", details: data });
                 }
 
                 else {
-                    return response.status(400).send({ response: "error", message: "Status inválido" });
+                    return response.status(400).send({ response: "error", message: "Status inválido!" });
                 }
             }
 
@@ -1120,7 +1120,7 @@ class AcaoController {
                     const statusFinal = request.input("statusFinal");
 
                     if (!["aprovado", "reprovado"].includes(statusFinal)) {
-                        return response.status(400).send({ response: "error", message: "Status final inválido" });
+                        return response.status(400).send({ response: "error", message: "Status final inválido!" });
                     }
 
                     const data = {
@@ -1140,17 +1140,17 @@ class AcaoController {
                     if (statusFinal === "aprovado") {
                         await UserData.query().where("id_cim", acao.id_cim_autor).update(data.userData);
                     }
-                    return response.status(200).send({ response: "sucess", message: "Ação concluída", details: data });
+                    return response.status(200).send({ response: "sucess", message: "Ação concluída!", details: data });
                 }
 
                 else {
-                    return response.status(400).send({ response: "error", message: "Status inválido" });
+                    return response.status(400).send({ response: "error", message: "Status inválido!" });
                 }
             }
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -1161,24 +1161,24 @@ class AcaoController {
             const acao = await Acao.query().where("id", params.id_acao).first();
 
             if (!acao) {
-                return response.status(400).send({ response: "error", message: "Ação inválida" });
+                return response.status(400).send({ response: "error", message: "Ação inválida!" });
             }
 
             // O tipo da ação é proposta?
             if (acao.nm_tipo !== "proposta") {
-                return response.status(400).send({ response: "error", message: "Ação exclusiva para proposta" });
+                return response.status(400).send({ response: "error", message: "Ação exclusiva para proposta!" });
             }
 
             // O status atual da ação está em pauta?
             if (acao.ds_status_atual !== "pauta") {
-                return response.status(400).send({ response: "error", message: "Não é possível registrar assinatura fora da pauta" });
+                return response.status(400).send({ response: "error", message: "Não é possível registrar assinatura fora da pauta!" });
             }
 
             // O usuário é o autor?
             const isUser = await checkIsSameUser(acao.id_cim_autor, auth, response);
 
             if (isUser) {
-                return response.status(403).send({ response: "error", message: "Não é permitido assinar a própria ação" });
+                return response.status(403).send({ response: "error", message: "Não é permitido assinar a própria ação!" });
             }
 
             // O usuário ja assinou?
@@ -1188,7 +1188,7 @@ class AcaoController {
                 .first();
 
             if (assinatura) {
-                return response.status(403).send({ response: "error", message: "Sua assinatura já está presente" });
+                return response.status(403).send({ response: "error", message: "Sua assinatura já está presente!" });
             }
 
             // Registrar assinatura
@@ -1198,11 +1198,11 @@ class AcaoController {
             }
 
             await AcaoAssinaturas.create(data);
-            return response.status(200).send({ response: "sucess", message: "Sua assinatura foi registrada" });
+            return response.status(200).send({ response: "sucess", message: "Sua assinatura foi registrada!" });
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -1213,17 +1213,17 @@ class AcaoController {
             const acao = await Acao.query().where("id", params.id_acao).first();
 
             if (!acao) {
-                return response.status(400).send({ response: "error", message: "Ação inválida" });
+                return response.status(400).send({ response: "error", message: "Ação inválida!" });
             }
 
             // O tipo da ação é proposta ou emenda?
             if (!["proposta", "emenda"].includes(acao.nm_tipo)) {
-                return response.status(400).send({ response: "error", message: "Ação exclusiva para proposta ou emenda" });
+                return response.status(400).send({ response: "error", message: "Ação exclusiva para proposta ou emenda!" });
             }
 
             // O status atual da ação está em comissão?
             if (acao.ds_status_atual !== "comissao") {
-                return response.status(400).send({ response: "error", message: "Não é possível enviar parecer fora da comissão" });
+                return response.status(400).send({ response: "error", message: "Não é possível enviar parecer fora da comissão!" });
             }
 
             // O usuário é Presidente de alguma comissão encaminhada?
@@ -1240,7 +1240,7 @@ class AcaoController {
             }));
 
             if (!comissao.presidente) {
-                return response.status(403).send({ response: "error", message: "Ação exclusiva para o Presidente da comissão encaminhada" });
+                return response.status(403).send({ response: "error", message: "Ação exclusiva para o Presidente da comissão encaminhada!" });
             }
 
             // Enviar parecer para a comissão que o usuario é presidente
@@ -1249,7 +1249,7 @@ class AcaoController {
             }
 
             if (!["aprovado", "reprovado"].includes(data.ds_parecer)) {
-                return response.status(400).send({ response: "error", message: "Parecer inválido! Apenas 'aprovado' ou 'reprovado'" });
+                return response.status(400).send({ response: "error", message: "Parecer inválido! Apenas 'aprovado' ou 'reprovado'!" });
             }
 
             await AcaoComissoesEncaminhadas.query()
@@ -1257,11 +1257,11 @@ class AcaoController {
                 .where("id_comissao", comissao.id)
                 .update(data);
 
-            return response.status(200).send({ response: "sucess", message: "Parecer enviado" });
+            return response.status(200).send({ response: "sucess", message: "Parecer enviado!" });
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -1272,19 +1272,19 @@ class AcaoController {
             const acao = await Acao.query().where("id", params.id_acao).first();
 
             if (!acao) {
-                return response.status(400).send({ response: "error", message: "Ação inválida" });
+                return response.status(400).send({ response: "error", message: "Ação inválida!" });
             }
 
             // O tipo da ação é proposta ou emenda?
             if (!["proposta", "emenda"].includes(acao.nm_tipo)) {
-                return response.status(400).send({ response: "error", message: "Ação exclusiva para proposta ou emenda" });
+                return response.status(400).send({ response: "error", message: "Ação exclusiva para proposta ou emenda!" });
             }
 
             // O usuário é Presidente?
             const isUserPresidente = await checkIsUserPresidente(auth, response);
 
             if (!isUserPresidente) {
-                return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente" });
+                return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente!" });
             }
 
             // Enviar votos
@@ -1297,11 +1297,11 @@ class AcaoController {
 
             await AcaoPlenarioVotos.create(data);
 
-            return response.status(200).send({ response: "sucess", message: "Votação registrada" });
+            return response.status(200).send({ response: "sucess", message: "Votação registrada!" });
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -1312,13 +1312,14 @@ class AcaoController {
             const acao = await Acao.query().where("id", params.id_acao).first();
 
             if (!acao) {
-                return response.status(400).send({ response: "error", message: "Ação inválida" });
+                return response.status(400).send({ response: "error", message: "Ação inválida!" });
             }
 
             // A ação ainda está ativa?
             if (acao.ic_ativo) {
-                return response.status(400).send({ response: "error", message: "Não é possível remover uma ação ativa" });
+                return response.status(400).send({ response: "error", message: "Não é possível remover uma ação em andamento!" });
             }
+
 
             await acao.delete();
 
@@ -1386,11 +1387,11 @@ class AcaoController {
                 }
             }
 
-            return response.status(200).send({ response: "sucess", message: "Ação e dependências removidas" });
+            return response.status(200).send({ response: "sucess", message: "Ação excluída!" });
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 }

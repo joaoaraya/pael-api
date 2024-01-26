@@ -23,7 +23,7 @@ class PublicDocController {
             const docName = request.input("doc_name"); // nome + value
 
             if (!docFile && !docName) {
-                return response.status(400).send({ response: "error", message: "Arquivo inválido" });
+                return response.status(400).send({ response: "error", message: "Arquivo inválido!" });
             }
 
             const uuid = newUuid();
@@ -36,7 +36,7 @@ class PublicDocController {
                 await docFile.move(fullDocPath, { name: docFileName, overwrite: true });
 
                 if (!docFile.moved()) {
-                    return response.status(500).send({ response: "error", message: "Erro ao salvar arquivo no servidor" });
+                    return response.status(500).send({ response: "error", message: "Erro ao salvar arquivo no servidor!" });
                 }
 
                 // Criar nome do documento no banco de dados
@@ -47,7 +47,7 @@ class PublicDocController {
                 }
                 await PublicDoc.create(docData);
 
-                return response.status(200).send({ response: "success", message: "Arquivo salvo com sucesso", details: docData });
+                return response.status(200).send({ response: "success", message: "Arquivo salvo com sucesso!", details: docData });
             }
             catch (error) {
                 return response.status(500).send({ error: "Erro ao fazer o upload do arquivo" });
@@ -55,7 +55,7 @@ class PublicDocController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -70,7 +70,7 @@ class PublicDocController {
             const fileExists = await Drive.exists(fullDocPath);
 
             if (!fileExists) {
-                return response.status(404).send({ response: "error", message: "Arquivo não encontrado" });
+                return response.status(404).send({ response: "error", message: "Arquivo não encontrado!" });
             }
 
             // Retorne o caminho do arquivo como resposta
@@ -78,7 +78,7 @@ class PublicDocController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -88,7 +88,7 @@ class PublicDocController {
             const publicDoc = await PublicDoc.query().orderBy('nm_doc', 'asc').fetch();
 
             if (!publicDoc) {
-                return response.status(404).send({ response: "warning", message: "Nenhum documento público criado" });
+                return response.status(404).send({ response: "warning", message: "Nenhum documento público criado!" });
             }
 
             let publicDocs = publicDoc.rows.map(doc => ({
@@ -102,7 +102,7 @@ class PublicDocController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -113,7 +113,7 @@ class PublicDocController {
             const publicDoc = await PublicDoc.query().where("nm_doc_file", params.nm_doc_file).first();
 
             if (!publicDoc) {
-                return response.status(404).send({ response: "error", message: "Documento não encontrado" });
+                return response.status(404).send({ response: "error", message: "Documento não encontrado!" });
             }
 
             // O usuário logado é Autor do documento ou Presidente?
@@ -121,7 +121,7 @@ class PublicDocController {
             const isUserPresidente = await checkIsUserPresidente(auth, response);
 
             if (!isUser && !isUserPresidente) {
-                return response.status(403).send({ response: "error", message: "Permição negada" });
+                return response.status(403).send({ response: "error", message: "Permição negada!" });
             }
 
             // Renomear documento
@@ -134,14 +134,14 @@ class PublicDocController {
             }
 
             if (!data.nm_doc) {
-                return response.status(204).send({ response: "error", message: "Nenhum dado informado" });
+                return response.status(204).send({ response: "error", message: "Nenhum dado informado!" });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Documento atualizado com sucesso" });
+            return response.status(200).send({ response: "sucess", message: "Documento atualizado com sucesso!" });
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -152,7 +152,7 @@ class PublicDocController {
             const publicDoc = await PublicDoc.query().where("nm_doc_file", params.nm_doc_file).first();
 
             if (!publicDoc) {
-                return response.status(404).send({ response: "error", message: "Documento não encontrado" });
+                return response.status(404).send({ response: "error", message: "Documento não encontrado!" });
             }
 
             // Apagar arquivo
@@ -166,11 +166,11 @@ class PublicDocController {
             // Apagar dados do arquivo
             await publicDoc.delete();
 
-            return response.status(200).send({ response: "sucess", message: "Documento removido" });
+            return response.status(200).send({ response: "sucess", message: "Documento removido!" });
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 }

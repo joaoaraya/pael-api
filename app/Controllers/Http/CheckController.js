@@ -14,7 +14,7 @@ class CheckController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -26,7 +26,7 @@ class CheckController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -38,7 +38,7 @@ class CheckController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -55,7 +55,7 @@ class CheckController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 }

@@ -11,14 +11,14 @@ class AuthController {
             const user = await User.findBy("id_cim", id_cim);
 
             if (!user) {
-                return response.status(404).send({ response: "error", message: "CIM inválido" });
+                return response.status(404).send({ response: "error", message: "CIM inválido!" });
             }
 
             // Verificar se a senha fornecida corresponde à senha criptografada no banco de dados
             const isVerified = await Hash.verify(ds_password, user.ds_password);
 
             if (!isVerified) {
-                return response.status(401).send({ response: "error", message: "Senha incorreta" });
+                return response.status(401).send({ response: "error", message: "Senha incorreta!" });
             }
 
             const token = await auth.attempt(id_cim, ds_password);
@@ -26,7 +26,7 @@ class AuthController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -42,11 +42,11 @@ class AuthController {
             user.ds_password = hashedPassword;
             await user.save();
 
-            return response.status(201).send({ response: "sucess", message: "Usuário registrado" });
+            return response.status(201).send({ response: "sucess", message: "Usuário registrado!" });
         }
         catch (error) {
             console.error(error);
-            response.status(400).send({ response: "error", message: "Erro ao registrar usuário", datails: error });
+            response.status(400).send({ response: "error", message: "Erro ao registrar usuário!", datails: error });
         }
     }
 
@@ -67,10 +67,10 @@ class AuthController {
                 await user.save();
             }
 
-            return response.status(201).send({ response: "success", message: "Usuários registrados com sucesso" });
+            return response.status(201).send({ response: "success", message: "Usuários registrados com sucesso!" });
         } catch (error) {
             console.error(error);
-            response.status(400).send({ response: "error", message: "Erro ao registrar usuários", datails: error });
+            response.status(400).send({ response: "error", message: "Erro ao registrar usuários!", datails: error });
         }
     }
 }

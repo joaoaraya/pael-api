@@ -28,7 +28,7 @@ class UserDataController {
             let userData = await UserData.query().select(columns).orderBy('nm_pessoa', 'asc').fetch();
 
             if (!userData) {
-                return response.status(404).send({ response: "error", message: "Dados de usuários não encontrados" });
+                return response.status(404).send({ response: "error", message: "Dados de usuários não encontrados!" });
             }
 
             // Se eu for o usuário com o cargo de Presidente
@@ -91,7 +91,7 @@ class UserDataController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -109,7 +109,7 @@ class UserDataController {
             let userData = await UserData.query().select(selectedColumns).where("id_cim", idCim).first();
 
             if (!userData) {
-                return response.status(404).send({ response: "error", message: "Dados do usuário não encontrados" });
+                return response.status(404).send({ response: "error", message: "Dados do usuário não encontrados!" });
             }
 
             const user = {
@@ -155,7 +155,7 @@ class UserDataController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", details: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", details: error });
         }
     }
 
@@ -166,21 +166,21 @@ class UserDataController {
             const isUserPresidente = await checkIsUserPresidente(auth, response);
 
             if (!isUserPresidente) {
-                return response.status(403).send({ response: "error", message: "Permição negada" });
+                return response.status(403).send({ response: "error", message: "Permição negada!" });
             }
 
             const data = request.only(["id_cim", "nm_pessoa", "ic_ativo", "ds_situacao", "id_loja", "nm_loja", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"]);
             const userData = await UserData.create(data);
 
             if (!userData) {
-                return response.status(422).send({ response: "error", message: "Não foi possível cadastrar dados" });
+                return response.status(422).send({ response: "error", message: "Não foi possível cadastrar dados!" });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Dados cadastrados com sucesso", details: userData });
+            return response.status(200).send({ response: "sucess", message: "Dados cadastrados com sucesso!", details: userData });
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -192,7 +192,7 @@ class UserDataController {
             const isUserPresidente = await checkIsUserPresidente(auth, response);
 
             if (!isUser && !isUserPresidente) {
-                return response.status(403).send({ response: "error", message: "Permição negada" });
+                return response.status(403).send({ response: "error", message: "Permição negada!" });
             }
 
             const tb_column = "id_cim"; // Qual coluna pesquisar
@@ -212,11 +212,11 @@ class UserDataController {
                 await UserData.query().where(tb_column, params.id_cim).update(columnsData);
             }
 
-            return response.status(200).send({ response: "sucess", message: "Dados atualizados" });
+            return response.status(200).send({ response: "sucess", message: "Dados atualizados!" });
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -228,7 +228,7 @@ class UserDataController {
             const isUserPresidente = await checkIsUserPresidente(auth, response);
 
             if (!isUser && !isUserPresidente) {
-                return response.status(403).send({ response: "error", message: "Permição negada" });
+                return response.status(403).send({ response: "error", message: "Permição negada!" });
             }
 
             const { ds_password } = request.only(["ds_password"]);
@@ -239,11 +239,11 @@ class UserDataController {
                 await User.query().where("id_cim", params.id_cim).update({ ds_password: hashedPassword });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Dados atualizados" });
+            return response.status(200).send({ response: "sucess", message: "Dados atualizados!" });
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 }

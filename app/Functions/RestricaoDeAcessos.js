@@ -9,7 +9,7 @@ async function checkIsSameUser(idCim, auth, response) {
     const user = await User.query().where("id_cim", idCim).first();
 
     if (!user) {
-        return response.status(404).send({ response: "error", message: "Usuário não encontrado" });
+        return response.status(404).send({ response: "error", message: "Usuário não encontrado!" });
     }
 
     return auth.user.id_cim === user.id_cim;
@@ -21,7 +21,7 @@ async function checkIsUserPresidente(auth, response) {
     const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
 
     if (!userPresidente) {
-        return response.status(404).send({ response: "error", message: "Presidente ausente no sistema" });
+        return response.status(404).send({ response: "error", message: "Presidente ausente no sistema!" });
     }
 
     // Verificar se o "id_cim" do usuário autenticado é o mesmo "id_cim" do usuario Presidente ou do Suporte

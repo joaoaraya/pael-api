@@ -70,7 +70,7 @@ class ComissaoController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -85,7 +85,7 @@ class ComissaoController {
 
             // A comissão existe?
             if (!comissao) {
-                return response.status(404).send({ response: "error", message: "Comissão não encontrada" });
+                return response.status(404).send({ response: "error", message: "Comissão não encontrada!" });
             }
 
             // Procurar usuários dessa comissão
@@ -126,7 +126,7 @@ class ComissaoController {
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", details: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", details: error });
         }
     }
 
@@ -137,7 +137,7 @@ class ComissaoController {
             const isUserPresidente = await checkIsUserPresidente(auth, response);
 
             if (!isUserPresidente) {
-                return response.status(403).send({ response: "error", message: "Permição negada! Ação exclusiva do Presidente" });
+                return response.status(403).send({ response: "error", message: "Permição negada! Ação exclusiva do Presidente!" });
             }
 
 
@@ -151,21 +151,21 @@ class ComissaoController {
 
             if (comissao) {
                 if (comissao.nm_comissao) {
-                    return response.status(409).send({ response: "error", message: "Comissão já existente", details: comissao });
+                    return response.status(409).send({ response: "error", message: "Comissão já existente!", details: comissao });
                 }
             }
 
             const newComissao = await Comissao.create(data);
 
             if (!newComissao) {
-                return response.status(422).send({ response: "error", message: "Não foi possível criar a comissão" });
+                return response.status(422).send({ response: "error", message: "Não foi possível criar a comissão!" });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Comissão criada com sucesso", details: newComissao });
+            return response.status(200).send({ response: "sucess", message: "Comissão criada com sucesso!", details: newComissao });
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -177,7 +177,7 @@ class ComissaoController {
             const isUserPresidenteComissao = await checkIsUserPresidenteComissao(params.id_comissao, auth);
 
             if (!isUserPresidente && !isUserPresidenteComissao) {
-                return response.status(403).send({ response: "error", message: "Permição negada! Ação exclusiva dos Presidentes" });
+                return response.status(403).send({ response: "error", message: "Permição negada! Ação exclusiva dos Presidentes!" });
             }
 
 
@@ -190,14 +190,14 @@ class ComissaoController {
             const comissao = await Comissao.query().where("id", data.id_comissao).first();
 
             if (!comissao) {
-                return response.status(404).send({ response: "error", message: "Comissão não encontrada" });
+                return response.status(404).send({ response: "error", message: "Comissão não encontrada!" });
             }
 
             // O usuário "id_cim" existe?
             const user = await User.query().where("id_cim", data.id_cim).first();
 
             if (!user) {
-                return response.status(404).send({ response: "error", message: "Usuário não encontrado" });
+                return response.status(404).send({ response: "error", message: "Usuário não encontrado!" });
             }
 
             // O usuário "id_cim" já está em outra Comissão?
@@ -220,22 +220,22 @@ class ComissaoController {
                     .fetch();
 
                 if (presidenteComissao.rows.length > 0) {
-                    return response.status(409).send({ response: "error", message: "A comissão já possui um Presidente", details: presidenteComissao });
+                    return response.status(409).send({ response: "error", message: "A comissão já possui um Presidente!", details: presidenteComissao });
                 }
             }
 
             const comissaoAddUser = await ComissaoUsers.create(data);
 
             if (!comissaoAddUser) {
-                return response.status(422).send({ response: "error", message: "Não foi possível adicionar usuário a comissão" });
+                return response.status(422).send({ response: "error", message: "Não foi possível adicionar usuário a comissão!" });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Usuário adicionado a comissão", details: comissaoAddUser });
+            return response.status(200).send({ response: "sucess", message: "Usuário adicionado a comissão!", details: comissaoAddUser });
 
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -247,7 +247,7 @@ class ComissaoController {
             const isUserPresidenteComissao = await checkIsUserPresidenteComissao(params.id_comissao, auth);
 
             if (!isUserPresidente && !isUserPresidenteComissao) {
-                return response.status(403).send({ response: "error", message: "Permição negada! Ação exclusiva dos Presidentes" });
+                return response.status(403).send({ response: "error", message: "Permição negada! Ação exclusiva dos Presidentes!" });
             }
 
 
@@ -257,11 +257,11 @@ class ComissaoController {
             const comissaoExists = await Comissao.query().where("id", params.id_comissao).first();
 
             if (!comissaoExists) {
-                return response.status(404).send({ response: "error", message: "Comissão não encontrada" });
+                return response.status(404).send({ response: "error", message: "Comissão não encontrada!" });
             }
 
             if (!data.nm_comissao) {
-                return response.status(204).send({ response: "error", message: "Nenhum dado informado" });
+                return response.status(204).send({ response: "error", message: "Nenhum dado informado!" });
             }
 
             // Renomear comissão
@@ -271,7 +271,7 @@ class ComissaoController {
 
                 if (comissao) {
                     if (comissao.nm_comissao) {
-                        return response.status(409).send({ response: "error", message: "Comissão com esse nome já existente", details: comissao });
+                        return response.status(409).send({ response: "error", message: "Comissão com esse nome já existente!", details: comissao });
                     }
                 }
 
@@ -280,15 +280,15 @@ class ComissaoController {
                     .update({ nm_comissao: data.nm_comissao });
 
                 if (!setNomeComissao) {
-                    return response.status(422).send({ response: "error", message: "Não foi possível renomear a comissão" });
+                    return response.status(422).send({ response: "error", message: "Não foi possível renomear a comissão!" });
                 }
             }
 
-            return response.status(200).send({ response: "sucess", message: "Nome da Comissão atualizada" });
+            return response.status(200).send({ response: "sucess", message: "Nome da Comissão atualizada!" });
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -300,18 +300,18 @@ class ComissaoController {
             const isUserPresidenteComissao = await checkIsUserPresidenteComissao(params.id_comissao, auth);
 
             if (!isUserPresidente && !isUserPresidenteComissao) {
-                return response.status(403).send({ response: "error", message: "Permição negada! Ação exclusiva dos Presidentes" });
+                return response.status(403).send({ response: "error", message: "Permição negada! Ação exclusiva dos Presidentes!" });
             }
 
             // A comissão existe?
             const comissaoExists = await Comissao.query().where("id", params.id_comissao).first();
 
             if (!comissaoExists) {
-                return response.status(404).send({ response: "error", message: "Comissão não encontrada" });
+                return response.status(404).send({ response: "error", message: "Comissão não encontrada!" });
             }
 
             if (!["true", "false"].includes(params.ic_ativo)) {
-                return response.status(400).send({ response: "error", message: "Parametro inválido" });
+                return response.status(400).send({ response: "error", message: "Parametro inválido!" });
             }
 
             // Desativar comissão
@@ -327,14 +327,14 @@ class ComissaoController {
                 .update({ ic_ativo: params.ic_ativo ? 1 : 0 });
 
             if (!setComissao) {
-                return response.status(422).send({ response: "error", message: "Não foi possível alterar a atividade da comissão" });
+                return response.status(422).send({ response: "error", message: "Não foi possível alterar a atividade da comissão!" });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Comissão atualizada" });
+            return response.status(200).send({ response: "sucess", message: "Comissão atualizada!" });
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
@@ -346,35 +346,35 @@ class ComissaoController {
             const isUserPresidenteComissao = await checkIsUserPresidenteComissao(params.id_comissao, auth);
 
             if (!isUserPresidente && !isUserPresidenteComissao) {
-                return response.status(403).send({ response: "error", message: "Permição negada! Ação exclusiva dos Presidentes" });
+                return response.status(403).send({ response: "error", message: "Permição negada! Ação exclusiva dos Presidentes!" });
             }
 
             // O usuário "id_cim" existe?
             const user = await User.query().where("id_cim", params.id_cim).first();
 
             if (!user) {
-                return response.status(404).send({ response: "error", message: "Usuário não encontrado" });
+                return response.status(404).send({ response: "error", message: "Usuário não encontrado!" });
             }
 
             // Procurar usuario "id_cim" em alguma comissão
             const comissaoUser = await ComissaoUsers.query().where("id_cim", params.id_cim).first();
 
             if (!comissaoUser) {
-                return response.status(404).send({ response: "error", message: "Usuário não encontrado em nenhuma comissão" });
+                return response.status(404).send({ response: "error", message: "Usuário não encontrado em nenhuma comissão!" });
             }
 
             // Remover usuario "id_cim" da comissão
             const comissaoRemoveUser = await comissaoUser.delete();
 
             if (!comissaoRemoveUser) {
-                return response.status(422).send({ response: "error", message: "Não foi possível remover usuário da comissão" });
+                return response.status(422).send({ response: "error", message: "Não foi possível remover usuário da comissão!" });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Usuário removido da comissão", details: comissaoRemoveUser });
+            return response.status(200).send({ response: "sucess", message: "Usuário removido da comissão!", details: comissaoRemoveUser });
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
 
