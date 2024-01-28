@@ -17,7 +17,7 @@ class UserDataController {
             const defaultColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao"];
             const selectedColumns = {
                 default: defaultColumns,
-                all: [...defaultColumns, "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"]
+                all: [...defaultColumns, "dt_nascimento", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"]
             };
 
             // O usuário logado é o Presidente?
@@ -62,6 +62,7 @@ class UserDataController {
                                 cargo: user.nm_cargo,
                                 ativo: user.ic_ativo === 1,
                                 situacao: user.ds_situacao,
+                                dataNascimento: formatDate(user.dt_nascimento),
                                 cpf: user.nr_cpf,
                                 email: user.ds_email,
                                 celular: user.nr_celular,
@@ -105,7 +106,7 @@ class UserDataController {
             const isUser = await checkIsSameUser(idCim, auth, response);
             const isUserPresidente = await checkIsUserPresidente(auth, response);
 
-            const selectedColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"];
+            const selectedColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao", "dt_nascimento", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"];
             let userData = await UserData.query().select(selectedColumns).where("id_cim", idCim).first();
 
             if (!userData) {
@@ -133,9 +134,9 @@ class UserDataController {
 
                 let cargos = [];
 
-                if (userHistories) {
-                    const formatDate = (date) => (date ? format(new Date(date), 'dd/MM/yyyy') : null);
+                const formatDate = (date) => (date ? format(new Date(date), 'dd/MM/yyyy') : null);
 
+                if (userHistories) {
                     cargos = userHistories.toJSON().map(cargo => ({
                         nome: cargo.nm_cargo,
                         dataNomeacao: formatDate(cargo.dt_cargo_nomeacao),
@@ -143,6 +144,7 @@ class UserDataController {
                     }));
                 }
 
+                user.dataNascimento = formatDate(userData.dt_nascimento);
                 user.cpf = userData.nr_cpf;
                 user.email = userData.ds_email;
                 user.celular = userData.nr_celular;
@@ -169,7 +171,7 @@ class UserDataController {
                 return response.status(403).send({ response: "error", message: "Permição negada!" });
             }
 
-            const data = request.only(["id_cim", "nm_pessoa", "ic_ativo", "ds_situacao", "id_loja", "nm_loja", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"]);
+            const data = request.only(["id_cim", "nm_pessoa", "ic_ativo", "ds_situacao", "id_loja", "nm_loja", "dt_nascimento", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"]);
             const userData = await UserData.create(data);
 
             if (!userData) {

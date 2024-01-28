@@ -13,6 +13,7 @@ class TbUserDataSchema extends Schema {
             table.string('ds_situacao', 64).notNullable()
             table.string('id_loja', 10).notNullable()
             table.string('nm_loja', 64).notNullable()
+            table.date('dt_nascimento').nullable()
             table.string('nr_cpf', 11).nullable()
             table.string('ds_email', 255).nullable()
             table.string('nr_celular', 15).nullable()
