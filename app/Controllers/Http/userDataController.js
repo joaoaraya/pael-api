@@ -178,7 +178,7 @@ class UserDataController {
                 return response.status(422).send({ response: "error", message: "Não foi possível cadastrar dados!" });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Dados cadastrados com sucesso!", details: userData });
+            return response.status(200).send({ response: "success", message: "Usuário cadastrado!", details: userData });
         }
         catch (error) {
             console.error(error);
@@ -214,7 +214,7 @@ class UserDataController {
                 await UserData.query().where(tb_column, params.id_cim).update(columnsData);
             }
 
-            return response.status(200).send({ response: "sucess", message: "Dados atualizados!" });
+            return response.status(200).send({ response: "success", message: "Dados atualizados!" });
         }
         catch (error) {
             console.error(error);
@@ -241,7 +241,7 @@ class UserDataController {
                 await User.query().where("id_cim", params.id_cim).update({ ds_password: hashedPassword });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Dados atualizados!" });
+            return response.status(200).send({ response: "success", message: "Dados atualizados!" });
         }
         catch (error) {
             console.error(error);

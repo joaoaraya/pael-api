@@ -47,7 +47,7 @@ class PublicDocController {
                 }
                 await PublicDoc.create(docData);
 
-                return response.status(200).send({ response: "success", message: "Arquivo salvo com sucesso!", details: docData });
+                return response.status(200).send({ response: "success", message: "Documento publicado!", details: docData });
             }
             catch (error) {
                 return response.status(500).send({ error: "Erro ao fazer o upload do arquivo" });
@@ -70,7 +70,7 @@ class PublicDocController {
             const fileExists = await Drive.exists(fullDocPath);
 
             if (!fileExists) {
-                return response.status(404).send({ response: "error", message: "Arquivo não encontrado!" });
+                return response.status(404).send({ response: "error", message: "Documento não encontrado!" });
             }
 
             // Retorne o caminho do arquivo como resposta
@@ -137,7 +137,7 @@ class PublicDocController {
                 return response.status(204).send({ response: "error", message: "Nenhum dado informado!" });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Documento atualizado com sucesso!" });
+            return response.status(200).send({ response: "success", message: "Documento atualizado!" });
         }
         catch (error) {
             console.error(error);
@@ -166,7 +166,7 @@ class PublicDocController {
             // Apagar dados do arquivo
             await publicDoc.delete();
 
-            return response.status(200).send({ response: "sucess", message: "Documento removido!" });
+            return response.status(200).send({ response: "success", message: "Documento removido!" });
         }
         catch (error) {
             console.error(error);

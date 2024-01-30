@@ -54,7 +54,7 @@ class AcaoDocController {
                 }
                 await AcaoDocs.create(docData);
 
-                return response.status(200).send({ response: "success", message: "Arquivo salvo com sucesso!", details: docData });
+                return response.status(200).send({ response: "success", message: "Anexo enviado!", details: docData });
             }
             catch (error) {
                 return response.status(500).send({ error: "Erro ao fazer o upload do arquivo" });

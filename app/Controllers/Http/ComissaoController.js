@@ -161,7 +161,7 @@ class ComissaoController {
                 return response.status(422).send({ response: "error", message: "Não foi possível criar a comissão!" });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Comissão criada com sucesso!", details: newComissao });
+            return response.status(200).send({ response: "success", message: "Nova comissão criada!", details: newComissao });
         }
         catch (error) {
             console.error(error);
@@ -230,7 +230,7 @@ class ComissaoController {
                 return response.status(422).send({ response: "error", message: "Não foi possível adicionar usuário a comissão!" });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Usuário adicionado a comissão!", details: comissaoAddUser });
+            return response.status(200).send({ response: "success", message: "Usuário adicionado a comissão!", details: comissaoAddUser });
 
         }
         catch (error) {
@@ -284,7 +284,7 @@ class ComissaoController {
                 }
             }
 
-            return response.status(200).send({ response: "sucess", message: "Nome da Comissão atualizada!" });
+            return response.status(200).send({ response: "success", message: "Nome da Comissão atualizada!" });
         }
         catch (error) {
             console.error(error);
@@ -330,7 +330,7 @@ class ComissaoController {
                 return response.status(422).send({ response: "error", message: "Não foi possível alterar a atividade da comissão!" });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Comissão atualizada!" });
+            return response.status(200).send({ response: "success", message: "Comissão atualizada!" });
         }
         catch (error) {
             console.error(error);
@@ -370,7 +370,7 @@ class ComissaoController {
                 return response.status(422).send({ response: "error", message: "Não foi possível remover usuário da comissão!" });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Usuário removido da comissão!", details: comissaoRemoveUser });
+            return response.status(200).send({ response: "success", message: "Usuário removido da comissão!", details: comissaoRemoveUser });
         }
         catch (error) {
             console.error(error);

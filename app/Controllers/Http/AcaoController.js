@@ -675,7 +675,7 @@ class AcaoController {
 
             await Acao.create(data.acao);
 
-            return response.status(200).send({ response: "sucess", message: "Ação criada com sucesso!", details: data });
+            return response.status(200).send({ response: "success", message: "Nova ação criada!", details: data });
         }
         catch (error) {
             console.error(error);
@@ -734,7 +734,7 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoProposta.query().where("id_acao", acao.id).update(data.proposta);
 
-                    return response.status(200).send({ response: "sucess", message: "Ajustes enviados para o autor!" });
+                    return response.status(200).send({ response: "success", message: "Ajustes enviados para o autor!" });
                 }
 
                 // Enivar ação para redação de análise do Presidente (Ação do Autor)
@@ -760,7 +760,7 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoProposta.query().where("id_acao", acao.id).update(data.proposta);
 
-                    return response.status(200).send({ response: "sucess", message: "Ajustes enviados para revisão!" });
+                    return response.status(200).send({ response: "success", message: "Ajustes enviados para revisão!" });
                 }
 
                 // Enviar ação para a pauta (Ação do Presidente)
@@ -781,7 +781,7 @@ class AcaoController {
                         }
 
                         await Acao.query().where("id", acao.id).update(data);
-                        return response.status(200).send({ response: "sucess", message: "Ação movida para a pauta!" });
+                        return response.status(200).send({ response: "success", message: "Ação movida para a pauta!" });
                     }
 
                     // Registrar uma assinatura (Todos usuários exceto o autor)
@@ -806,7 +806,7 @@ class AcaoController {
                         }
 
                         await AcaoAssinaturas.create(data);
-                        return response.status(200).send({ response: "sucess", message: "Assinatura registrada!" });
+                        return response.status(200).send({ response: "success", message: "Assinatura registrada!" });
                     }
                 }
 
@@ -859,7 +859,7 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoComissoesEncaminhadas.create(data.comissao);
 
-                    return response.status(200).send({ response: "sucess", message: "Encaminhado para a comissão!" });
+                    return response.status(200).send({ response: "success", message: "Encaminhado para a comissão!" });
                 }
 
                 // Enviar ação para o plenário (Ação do Presidente)
@@ -896,7 +896,7 @@ class AcaoController {
                     }
 
                     await Acao.query().where("id", acao.id).update(data);
-                    return response.status(200).send({ response: "sucess", message: "Encaminhado para o plenário!" });
+                    return response.status(200).send({ response: "success", message: "Encaminhado para o plenário!" });
                 }
 
                 // Finalizar a ação (Ação do Presidente)
@@ -929,7 +929,7 @@ class AcaoController {
                     }
 
                     await Acao.query().where("id", acao.id).update(data);
-                    return response.status(200).send({ response: "sucess", message: "Ação concluída!", details: data });
+                    return response.status(200).send({ response: "success", message: "Ação concluída!", details: data });
                 }
 
                 else {
@@ -964,7 +964,7 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoEmenda.query().where("id_acao", acao.id).update(data.emenda);
 
-                    return response.status(200).send({ response: "sucess", message: "Ajustes enviados para o autor!" });
+                    return response.status(200).send({ response: "success", message: "Ajustes enviados para o autor!" });
                 }
 
                 // Enivar ação para redação de análise do Presidente (Ação do Autor)
@@ -998,7 +998,7 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoEmenda.query().where("id_acao", acao.id).update(data.emenda);
 
-                    return response.status(200).send({ response: "sucess", message: "Ajustes enviados para revisão!" });
+                    return response.status(200).send({ response: "success", message: "Ajustes enviados para revisão!" });
                 }
 
                 // Enviar ação para uma ou mais comissões (Ação do Presidente)
@@ -1043,7 +1043,7 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoComissoesEncaminhadas.create(data.comissao);
 
-                    return response.status(200).send({ response: "sucess", message: "Encaminhado para a comissão!" });
+                    return response.status(200).send({ response: "success", message: "Encaminhado para a comissão!" });
                 }
 
                 // Enviar ação para o plenário (Ação do Presidente)
@@ -1071,7 +1071,7 @@ class AcaoController {
                     }
 
                     await Acao.query().where("id", acao.id).update(data);
-                    return response.status(200).send({ response: "sucess", message: "Encaminhado para o plenário!" });
+                    return response.status(200).send({ response: "success", message: "Encaminhado para o plenário!" });
                 }
 
                 // Finalizar a ação (Ação do Presidente)
@@ -1104,7 +1104,7 @@ class AcaoController {
                     }
 
                     await Acao.query().where("id", acao.id).update(data);
-                    return response.status(200).send({ response: "sucess", message: "Ação concluída!", details: data });
+                    return response.status(200).send({ response: "success", message: "Ação concluída!", details: data });
                 }
 
                 else {
@@ -1142,7 +1142,7 @@ class AcaoController {
                     if (statusFinal === "aprovado") {
                         await UserData.query().where("id_cim", acao.id_cim_autor).update(data.userData);
                     }
-                    return response.status(200).send({ response: "sucess", message: "Ação concluída!", details: data });
+                    return response.status(200).send({ response: "success", message: "Ação concluída!", details: data });
                 }
 
                 else {
@@ -1200,7 +1200,7 @@ class AcaoController {
             }
 
             await AcaoAssinaturas.create(data);
-            return response.status(200).send({ response: "sucess", message: "Sua assinatura foi registrada!" });
+            return response.status(200).send({ response: "success", message: "Sua assinatura foi registrada!" });
         }
         catch (error) {
             console.error(error);
@@ -1259,7 +1259,7 @@ class AcaoController {
                 .where("id_comissao", comissao.id)
                 .update(data);
 
-            return response.status(200).send({ response: "sucess", message: "Parecer enviado!" });
+            return response.status(200).send({ response: "success", message: "Parecer enviado!" });
         }
         catch (error) {
             console.error(error);
@@ -1299,7 +1299,7 @@ class AcaoController {
 
             await AcaoPlenarioVotos.create(data);
 
-            return response.status(200).send({ response: "sucess", message: "Votação registrada!" });
+            return response.status(200).send({ response: "success", message: "Votação registrada!" });
         }
         catch (error) {
             console.error(error);
@@ -1389,7 +1389,7 @@ class AcaoController {
                 }
             }
 
-            return response.status(200).send({ response: "sucess", message: "Ação excluída!" });
+            return response.status(200).send({ response: "success", message: "Ação excluída!" });
         }
         catch (error) {
             console.error(error);

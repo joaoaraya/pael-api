@@ -78,7 +78,7 @@ class UserDataCargoController {
                 return response.status(422).send({ response: "error", message: "Não foi possível atribuir o cargo ao usuário!" });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Novo cargo atribuído!", details: [userCargo, UserHistory] });
+            return response.status(200).send({ response: "success", message: "Novo cargo atribuído!", details: [userCargo, UserHistory] });
         }
         catch (error) {
             console.error(error);
@@ -138,7 +138,7 @@ class UserDataCargoController {
                 return response.status(422).send({ response: "error", message: "Não foi possível atribuir o cargo ao usuário!" });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Novo Presidente nomeado com sucesso!", });
+            return response.status(200).send({ response: "success", message: "Novo presidente nomeado!", });
         }
         catch (error) {
             console.error(error);
@@ -181,7 +181,7 @@ class UserDataCargoController {
                 return response.status(422).send({ response: "error", message: "Não foi possível remover o cargo do usuário!" });
             }
 
-            return response.status(200).send({ response: "sucess", message: "Cargo finalizado com sucesso!", details: [userCargo, UserHistory] });
+            return response.status(200).send({ response: "success", message: "Mandato finalizado!", details: [userCargo, UserHistory] });
         }
         catch (error) {
             console.error(error);

@@ -42,7 +42,7 @@ class AuthController {
             user.ds_password = hashedPassword;
             await user.save();
 
-            return response.status(201).send({ response: "sucess", message: "Usuário registrado!" });
+            return response.status(201).send({ response: "success", message: "Usuário registrado!" });
         }
         catch (error) {
             console.error(error);
@@ -67,7 +67,7 @@ class AuthController {
                 await user.save();
             }
 
-            return response.status(201).send({ response: "success", message: "Usuários registrados com sucesso!" });
+            return response.status(201).send({ response: "success", message: "Usuários registrados!" });
         } catch (error) {
             console.error(error);
             response.status(400).send({ response: "error", message: "Erro ao registrar usuários!", datails: error });
