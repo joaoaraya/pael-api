@@ -41,6 +41,7 @@ Route.group(() => {
     Route.get("acoes/by=me", "AcaoController.indexByUser"); // Mostrar todas as ações que usuário logado é autor
     Route.get("acoes/to=me", "AcaoController.indexToUser"); // Mostrar todas as ações pendentes que dependem do usuário logado
     Route.get("acao/:id_acao", "AcaoController.show"); // Mostrar uma ação
+    Route.get("acao/:nm_tipo/:nm_subtipo", "AcaoController.showDetails"); // Mostrar detalhes de um tipo de proposta ou emenda
     Route.post("acao/tipo=:nm_tipo", "AcaoController.store"); // Criar um tipo de ação
     Route.post("acao/:id_acao/doc", "AcaoDocController.upload"); // Criar um documento anexo para uma ação já criada
 

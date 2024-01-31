@@ -551,6 +551,66 @@ class AcaoController {
         }
     }
 
+    /* Mostrar detalhes de um tipo de ação */
+    async showDetails({ params, response }) {
+        try {
+            const acaoTipo = params.nm_tipo;
+            const acaoSubtipo = params.nm_subtipo.replace(/-/g, ' ');
+
+            // Aceitar apenas "proposta" ou "emenda"
+            if (!["proposta", "emenda"].includes(acaoTipo)) {
+                return response.status(404).send({ response: "error", message: "Tipo de ação inválido!" });
+            }
+
+            // Proposta
+            if (acaoTipo === "proposta") {
+                const proposta = await AcaoPropostaTipo.query().where("nm_tipo", acaoSubtipo).first();
+
+                if (!proposta) {
+                    return response.status(404).send({ response: "error", message: "Tipo de ação inválido!" });
+                }
+
+                const data = {
+                    titulo: proposta.nm_tipo,
+                    info: {
+                        titulo: `${proposta.nm_tipo} (${proposta.ds_lei}):`,
+                        descricao: proposta.ds_tipo
+                    },
+                    assinaturasNecessarias: proposta.nr_assinaturas_necessarias
+                }
+
+                return response.status(200).send(data);
+            }
+
+            // Emenda
+            if (acaoTipo === "emenda") {
+                const emendaTipos = await AcaoEmendaTipo.query().fetch();
+
+                let data;
+
+                if (emendaTipos) {
+                    const tipos = emendaTipos.toJSON().map((tipo) => ({
+                        id: tipo.id,
+                        titulo: tipo.nm_tipo,
+                        descricao: tipo.ds_tipo
+                    }));
+
+                    if (tipos.length) {
+                        data = {
+                            tipos: tipos
+                        }
+                    }
+                }
+
+                return response.status(200).send(data);
+            }
+        }
+        catch (error) {
+            console.error(error);
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", details: error });
+        }
+    }
+
     /* Criar um tipo de Ação */
     async store({ auth, params, request, response }) {
         try {
