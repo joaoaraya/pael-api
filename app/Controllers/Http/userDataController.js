@@ -99,8 +99,17 @@ class UserDataController {
     /* Mostrar dados de um usuário */
     async show({ auth, params, response }) {
         try {
+            let idCim = params.id_cim;
+
             // Se o parametro for "me" mostrar dados do usuario autenticado
-            const idCim = params.id_cim === "me" ? auth.user.id_cim : params.id_cim;
+            if (params.id_cim === "me") {
+                idCim = auth.user.id_cim;
+            }
+            // Se o parametro for "presidente" mostrar dados do usuário com cargo de presidente
+            else if (params.id_cim === "presidente") {
+                const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
+                idCim = userPresidente.id_cim;
+            }
 
             // O usuário logado é o dono do perfil ou Presidente?
             const isUser = await checkIsSameUser(idCim, auth, response);
