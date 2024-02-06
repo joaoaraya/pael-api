@@ -80,7 +80,7 @@ class UserDataPictureController {
                 // Apagar arquivo original (liberar espaço)
                 await Drive.delete(fullImagePath + imageName);
 
-                return response.status(200).send({ response: "success", message: "Imagem atualizada!" });
+                return response.status(200).send({ response: "success", message: "Foto atualizada!" });
             }
             catch (error) {
                 return response.status(500).send({ error: "Erro ao fazer o upload da imagem" });

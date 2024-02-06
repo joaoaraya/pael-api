@@ -17,7 +17,7 @@ Route.group(() => {
     Route.post("user", "UserDataController.store"); // Criar dados do usuário
 
     Route.get("user/:id_cim", "UserDataController.show"); // Mostrar dados de um usuário
-    //Route.put("user/:id_cim", "UserDataController.update"); // Atualizar dados de um usuário
+    Route.put("user/:id_cim", "UserDataController.update"); // Atualizar dados de um usuário
     Route.put("user/:id_cim/picture", "UserDataPictureController.upload"); // Atualizar foto de perfil
 
     Route.get("users/cargos", "UserDataCargoController.index"); // Mostrar todos os cargos

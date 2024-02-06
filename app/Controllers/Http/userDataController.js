@@ -46,12 +46,12 @@ class UserDataController {
                             .fetch();
 
                         if (userHistories) {
-                            const formatDate = (date) => (date ? format(new Date(date), 'dd/MM/yyyy') : null);
+                            const formatDateToISO = (date) => (date ? format(new Date(date), 'yyyy-MM-dd') : null);
 
                             const cargos = userHistories.toJSON().map(cargo => ({
                                 nome: cargo.nm_cargo,
-                                dataNomeacao: formatDate(cargo.dt_cargo_nomeacao),
-                                dataTermino: formatDate(cargo.dt_cargo_termino)
+                                dataNomeacao: formatDateToISO(cargo.dt_cargo_nomeacao),
+                                dataTermino: formatDateToISO(cargo.dt_cargo_termino)
                             }));
 
                             return {
@@ -62,7 +62,7 @@ class UserDataController {
                                 cargo: user.nm_cargo,
                                 ativo: user.ic_ativo === 1,
                                 situacao: user.ds_situacao,
-                                dataNascimento: formatDate(user.dt_nascimento),
+                                dataNascimento: formatDateToISO(user.dt_nascimento),
                                 cpf: user.nr_cpf,
                                 email: user.ds_email,
                                 celular: user.nr_celular,
@@ -143,17 +143,17 @@ class UserDataController {
 
                 let cargos = [];
 
-                const formatDate = (date) => (date ? format(new Date(date), 'dd/MM/yyyy') : null);
+                const formatDateToISO = (date) => (date ? format(new Date(date), 'yyyy-MM-dd') : null);
 
                 if (userHistories) {
                     cargos = userHistories.toJSON().map(cargo => ({
                         nome: cargo.nm_cargo,
-                        dataNomeacao: formatDate(cargo.dt_cargo_nomeacao),
-                        dataTermino: formatDate(cargo.dt_cargo_termino)
+                        dataNomeacao: formatDateToISO(cargo.dt_cargo_nomeacao),
+                        dataTermino: formatDateToISO(cargo.dt_cargo_termino)
                     }));
                 }
 
-                user.dataNascimento = formatDate(userData.dt_nascimento);
+                user.dataNascimento = formatDateToISO(userData.dt_nascimento);
                 user.cpf = userData.nr_cpf;
                 user.email = userData.ds_email;
                 user.celular = userData.nr_celular;
@@ -207,17 +207,23 @@ class UserDataController {
             }
 
             const tb_column = "id_cim"; // Qual coluna pesquisar
-            const columnsData = request.only(["nm_pessoa", "nr_cpf", "ds_email", "nr_celular"]); // Quais colunas mosrtar
-            const { ds_password } = request.only(["ds_password"]);
+            const columnsData = request.only([
+                "nm_pessoa",
+                "dt_nascimento",
+                "nr_cpf",
+                "ds_email",
+                "nr_celular",
+                ...(isUserPresidente ? [
+                    "id_loja",
+                    "nm_loja",
+                    "id_cim_suplente",
+                    "nm_suplente",
+                    "ic_ativo",
+                    "ds_situacao"
+                ] : [])
+            ]); // Quais colunas mostrar
 
             const userData = await UserData.query().where(tb_column, params.id_cim).first();
-
-            // Atualize os dados do usuário
-            if (ds_password) {
-                // Se uma nova senha for fornecida, faça o hash da senha
-                const hashedPassword = await Hash.make(ds_password);
-                await User.query().where(tb_column, params.id_cim).update({ ds_password: hashedPassword });
-            }
 
             if (userData) {
                 await UserData.query().where(tb_column, params.id_cim).update(columnsData);
