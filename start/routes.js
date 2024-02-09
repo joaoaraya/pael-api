@@ -2,9 +2,6 @@
 
 const Route = use('Route');
 
-
-Route.post("user/register", "AuthController.register"); // Cadastrar usuário (MUDAR SÓ O PRESIDENTE PODE REGISTRAR NOVOS USUARIOS)
-
 Route.post("user/login", "AuthController.login"); // Logar usuário
 
 Route.get("user/:id_cim/picture/:size", "UserDataPictureController.show"); // Mostrar foto de perfil
@@ -13,8 +10,9 @@ Route.get("doc/:nm_doc_file", "PublicDocController.show"); // Mostrar um documen
 
 // Grupo de rotas protegidas que exigem autenticação JWT
 Route.group(() => {
-    Route.get("users", "UserDataController.index"); // Mostrar dados de todos usuarios
+    Route.post("user/register", "AuthController.register"); // Criar usuário
     Route.post("user", "UserDataController.store"); // Criar dados do usuário
+    Route.get("users", "UserDataController.index"); // Mostrar dados de todos usuarios
 
     Route.get("user/:id_cim", "UserDataController.show"); // Mostrar dados de um usuário
     Route.put("user/:id_cim", "UserDataController.update"); // Atualizar dados de um usuário

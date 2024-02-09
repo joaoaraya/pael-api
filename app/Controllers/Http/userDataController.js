@@ -256,7 +256,7 @@ class UserDataController {
                 await User.query().where("id_cim", params.id_cim).update({ ds_password: hashedPassword });
             }
 
-            return response.status(200).send({ response: "success", message: "Dados atualizados!" });
+            return response.status(200).send({ response: "success", message: "Senha atualizada!" });
         }
         catch (error) {
             console.error(error);
