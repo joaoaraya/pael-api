@@ -696,6 +696,12 @@ class AcaoController {
 
             // --- Ação de Pedidos --- 
             if (acaoTipo === "licenca" || acaoTipo === "renuncia") {
+                // O usuário é Presidente?
+                const isUserPresidente = await checkIsUserPresidente(auth, response);
+
+                if (isUserPresidente) {
+                    return response.status(422).send({ response: "error", message: "O Presidente não precisa solicitar pedidos a sí mesmo!" });
+                }
 
                 // O pedido ainda está pendente?
                 const acaoPendente = await Acao.query()
@@ -705,7 +711,7 @@ class AcaoController {
                     .first();
 
                 if (acaoPendente) {
-                    return response.status(422).send({ response: "error", message: "Pedido ainda pendente!" });
+                    return response.status(422).send({ response: "error", message: "Seu pedido ainda está pendente!" });
                 }
 
                 // Mudar o status da ação para:

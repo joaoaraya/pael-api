@@ -13,9 +13,10 @@ Route.group(() => {
     Route.post("user/register", "AuthController.register"); // Criar usuário
     Route.post("user", "UserDataController.store"); // Criar dados do usuário
     Route.get("users", "UserDataController.index"); // Mostrar dados de todos usuarios
-
     Route.get("user/:id_cim", "UserDataController.show"); // Mostrar dados de um usuário
+
     Route.put("user/:id_cim", "UserDataController.update"); // Atualizar dados de um usuário
+    Route.put("user/:id_cim/password", "UserDataController.updatePassword"); // Atualizar senha de um usuário
     Route.put("user/:id_cim/picture", "UserDataPictureController.upload"); // Atualizar foto de perfil
 
     Route.get("users/cargos", "UserDataCargoController.index"); // Mostrar todos os cargos
@@ -40,6 +41,7 @@ Route.group(() => {
     Route.get("acoes/to=me", "AcaoController.indexToUser"); // Mostrar todas as ações pendentes que dependem do usuário logado
     Route.get("acao/:id_acao", "AcaoController.show"); // Mostrar uma ação
     Route.get("acao/:nm_tipo/:nm_subtipo", "AcaoController.showDetails"); // Mostrar detalhes de um tipo de proposta ou emenda
+
     Route.post("acao/tipo=:nm_tipo", "AcaoController.store"); // Criar um tipo de ação
     Route.post("acao/:id_acao/doc", "AcaoDocController.upload"); // Criar um documento anexo para uma ação já criada
 
@@ -55,15 +57,11 @@ Route.group(() => {
     Route.put("doc/:nm_doc_file", "PublicDocController.update"); // Atualizar nome do doc
     Route.delete("doc/:nm_doc_file", "PublicDocController.destroy"); // Deletar um doc
 
-    // Outras rotas: 
 
-    Route.get("check/user/password", "CheckController.password"); // Checar se minha senha está correta (se o usuário precisar digitar a senha como confirmação)
     Route.get("check/user/presidente", "CheckController.presidente"); // Checar se sou o presidente do sistema (retorna true/false)
     Route.get("check/user/presidente/comissao=:id_comissao", "CheckController.presidenteComissao"); // Checar se sou presidente de uma comissão especifica (retorna true/false)
     Route.get("check/user/autor/cim=:id_cim", "CheckController.autor"); // Checar se sou o autor de algo (retorna true/false)
-
-    Route.put("user/:id_cim/password", "UserDataController.updatePassword"); // Mudar senha de um usuário (em caso de emergencia)
-    //Route.put("user/cim", "UserDataController."); // Trocar um ID_CIM no banco de dados todo (inclusive em fotos e rotas de imagens)
+    Route.post("check/user/password", "CheckController.password"); // Checar se a senha do usuario auth está certa (true/false)
 
 }).middleware(['auth']);
 
