@@ -50,10 +50,10 @@ class UserDataCargoController {
                 return response.status(404).send({ response: "error", message: "Usuário não encontrado!" });
             }
             if (!user.ic_ativo) {
-                return response.status(403).send({ response: "error", message: "Usuário inativo!" });
+                return response.status(403).send({ response: "error", message: "Deputado inativo!" });
             }
             if (user.nm_cargo !== "" && user.nm_cargo !== null) {
-                return response.status(409).send({ response: "error", message: "Usuário já possui cargo!", details: user.nm_cargo });
+                return response.status(409).send({ response: "error", message: "Deputado já possui cargo!", details: user.nm_cargo });
             }
 
             // Verificar se o cargo solicidato já está atribuido a um usuário
@@ -103,13 +103,17 @@ class UserDataCargoController {
                 return response.status(404).send({ response: "error", message: "Usuário não encontrado!" });
             }
             if (!newUser.ic_ativo) {
-                return response.status(403).send({ response: "error", message: "Usuário inativo!" });
+                return response.status(403).send({ response: "error", message: "Deputado inativo!" });
             }
             if (newUser.nm_cargo !== "" && newUser.nm_cargo !== null) {
-                return response.status(409).send({ response: "error", message: "Usuário já possui cargo!", details: newUser.nm_cargo });
+                return response.status(409).send({ response: "error", message: "Deputado já possui um cargo!", details: newUser.nm_cargo });
             }
 
             // Finalizar o cargo do Presidente
+
+            // Mostrar o "id_cim" do usuario com o "nm_cargo" = PRESIDENTE
+            const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
+
             const userCargo = await UserData.query().where("id_cim", userPresidente.id_cim).update({
                 nm_cargo: null
             });
@@ -138,7 +142,7 @@ class UserDataCargoController {
                 return response.status(422).send({ response: "error", message: "Não foi possível atribuir o cargo ao usuário!" });
             }
 
-            return response.status(200).send({ response: "success", message: "Novo presidente nomeado!", });
+            return response.status(200).send({ response: "success", message: "Novo Presidente nomeado!", });
         }
         catch (error) {
             console.error(error);
@@ -166,7 +170,7 @@ class UserDataCargoController {
                 return response.status(400).send({ response: "error", message: "Usuário sem cargo atribuído!" });
             }
             if (user.nm_cargo === "PRESIDENTE") {
-                return response.status(403).send({ response: "error", message: "Para finalizar seu mandato como Presidente, transfira-o para outro usuário!" });
+                return response.status(403).send({ response: "error", message: "Para finalizar seu mandato como Presidente, transfira-o para outro deputado!" });
             }
 
             const userCargo = await UserData.query().where("id_cim", params.id_cim).update({
