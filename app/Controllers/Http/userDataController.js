@@ -187,7 +187,7 @@ class UserDataController {
                 return response.status(422).send({ response: "error", message: "Não foi possível cadastrar dados!" });
             }
 
-            return response.status(200).send({ response: "success", message: "Usuário cadastrado!", details: userData });
+            return response.status(200).send({ response: "success", message: "Novo deputado cadastrado!", details: userData });
         }
         catch (error) {
             console.error(error);

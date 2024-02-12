@@ -170,7 +170,7 @@ class UserDataCargoController {
                 return response.status(400).send({ response: "error", message: "Usuário sem cargo atribuído!" });
             }
             if (user.nm_cargo === "PRESIDENTE") {
-                return response.status(403).send({ response: "error", message: "Para finalizar seu mandato como Presidente, transfira-o para outro deputado!" });
+                return response.status(403).send({ response: "error", message: "Para finalizar seu mandato como Presidente, transfira-o para outro Deputado!" });
             }
 
             const userCargo = await UserData.query().where("id_cim", params.id_cim).update({
