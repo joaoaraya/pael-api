@@ -2,6 +2,7 @@
 
 const User = use('App/Models/User');
 const Hash = use('Hash');
+const { checkIsUserPresidente } = require('../../Functions/RestricaoDeAcessos');
 
 class AuthController {
     async login({ auth, request, response }) {
@@ -30,7 +31,14 @@ class AuthController {
         }
     }
 
-    async register({ request, response }) {
+    async register({ auth, request, response }) {
+        // O usuário logado é o Presidente?
+        const isUserPresidente = await checkIsUserPresidente(auth, response);
+
+        if (!isUserPresidente) {
+            return response.status(403).send({ response: "error", message: "Permição negada!" });
+        }
+
         const { id_cim, ds_password } = request.all();
 
         try {

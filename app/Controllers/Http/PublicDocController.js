@@ -124,17 +124,23 @@ class PublicDocController {
                 return response.status(403).send({ response: "error", message: "Permição negada!" });
             }
 
-            // Renomear documento
-            const data = {
-                nm_doc: request.input("nome")
-            }
 
-            if (data.nm_doc !== undefined) {
-                await publicDoc.update(data);
-            }
+            const data = request.only(["nm_doc"]);
 
             if (!data.nm_doc) {
                 return response.status(204).send({ response: "error", message: "Nenhum dado informado!" });
+            }
+
+            // Renomear documento
+            if (data.nm_doc !== undefined) {
+
+                const setNomeDoc = await PublicDoc.query()
+                    .where("nm_doc_file", params.nm_doc_file)
+                    .update({ nm_doc: data.nm_doc });
+
+                if (!setNomeDoc) {
+                    return response.status(422).send({ response: "error", message: "Não foi possível renomear o documento!" });
+                }
             }
 
             return response.status(200).send({ response: "success", message: "Documento atualizado!" });

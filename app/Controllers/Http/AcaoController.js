@@ -800,14 +800,14 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoProposta.query().where("id_acao", acao.id).update(data.proposta);
 
-                    return response.status(200).send({ response: "success", message: "Ajustes enviados para o autor!" });
+                    return response.status(200).send({ response: "success", message: "Solicitação de alterações enviado para o autor!" });
                 }
 
                 // Enivar ação para redação de análise do Presidente (Ação do Autor)
                 else if (acaoStatus === "redacao") {
                     // Só pode atualizar o status para "redacao" se o atual for "autor"
                     if (acaoStatusAtual !== "autor") {
-                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para redação se não estiver com o autor!" });
+                        return response.status(400).send({ response: "error", message: "Não é permitido enviar novas alterações!" });
                     }
 
                     if (!isUser) {
@@ -826,7 +826,7 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoProposta.query().where("id_acao", acao.id).update(data.proposta);
 
-                    return response.status(200).send({ response: "success", message: "Ajustes enviados para revisão!" });
+                    return response.status(200).send({ response: "success", message: "Alterações enviadas para o Presidente!" });
                 }
 
                 // Enviar ação para a pauta (Ação do Presidente)
@@ -1030,14 +1030,14 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoEmenda.query().where("id_acao", acao.id).update(data.emenda);
 
-                    return response.status(200).send({ response: "success", message: "Ajustes enviados para o autor!" });
+                    return response.status(200).send({ response: "success", message: "Solicitação de alterações enviado para o autor!" });
                 }
 
                 // Enivar ação para redação de análise do Presidente (Ação do Autor)
                 else if (acaoStatus === "redacao") {
                     // Só pode atualizar o status para "redacao" se o atual for "autor"
                     if (acaoStatusAtual !== "autor") {
-                        return response.status(400).send({ response: "error", message: "Não é possível alterar o status para redação se não estiver com o autor!" });
+                        return response.status(400).send({ response: "error", message: "Não é permitido enviar novas alterações!" });
                     }
 
                     if (!isUser) {
@@ -1064,7 +1064,7 @@ class AcaoController {
                     await Acao.query().where("id", acao.id).update(data.acao);
                     await AcaoEmenda.query().where("id_acao", acao.id).update(data.emenda);
 
-                    return response.status(200).send({ response: "success", message: "Ajustes enviados para revisão!" });
+                    return response.status(200).send({ response: "success", message: "Alterações enviadas para o Presidente!" });
                 }
 
                 // Enviar ação para uma ou mais comissões (Ação do Presidente)
