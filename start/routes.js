@@ -28,11 +28,11 @@ Route.group(() => {
     Route.get("comissoes", "ComissaoController.index"); // Mostrar todas comissões
     Route.get("comissao/:id_comissao", "ComissaoController.show"); // Mostrar dados de uma comissão
     Route.put("comissao/:id_comissao", "ComissaoController.updateNome"); // Atualizar nome da comissão
-    //Route.put("comissao/:id_comissao/ativa=:ic_ativo", "ComissaoController.updateAtivo"); // Atualizar atividade da comissão
+    Route.put("comissao/:id_comissao/ativa=:ic_ativo", "ComissaoController.updateAtivo"); // Atualizar atividade da comissão
     Route.post("comissao", "ComissaoController.store"); // Criar comissão
 
     Route.post("comissao/:id_comissao", "ComissaoController.addUser"); // Adicionar membro na comissão
-    //Route.put("comissao/:id_comissao/cargo=presidente", "UserDataCargoController.addPresidente"); // Atribuir cargo de Presidente para um membro
+    Route.post("comissao/:id_comissao/cargo=presidente", "ComissaoController.addPresidente"); // Adicionar membro como Presidente ou atribuir a um membro
     Route.delete("comissao/:id_comissao/cim=:id_cim", "ComissaoController.destroyUser"); // Remover membro da comissão
 
 

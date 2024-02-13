@@ -94,11 +94,13 @@ class UserDataPictureController {
 
     async show({ params, response }) {
         try {
+            const defaultImagePath = 'public/images/defaultProfilePicture.png';
+
             const tb_column = "id_cim"; // Qual coluna pesquisar
             const userData = await UserData.query().where(tb_column, params.id_cim).first();
 
             if (!userData) {
-                return response.status(404).send({ response: "error", message: "Dados do usuário não encontrados!" });
+                return response.download(defaultImagePath);
             }
 
             const imagePath = `uploads/userdata/user_cim_${params.id_cim}/profile_picture/`;
@@ -109,17 +111,17 @@ class UserDataPictureController {
             const fileExists = await Drive.exists(fullImagePath);
 
             if (!fileExists) {
-                return response.status(404).send({ response: "error", message: "Imagem não encontrada!" });
+                return response.download(defaultImagePath);
             }
 
-            // Retorne o caminho da imagem como resposta
             return response.download(fullImagePath);
         }
         catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", details: error });
         }
     }
+
 }
 
 module.exports = UserDataPictureController;

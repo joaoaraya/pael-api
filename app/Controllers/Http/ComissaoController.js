@@ -79,7 +79,6 @@ class ComissaoController {
         try {
             // Procurar comissão pelo ID
             const comissao = await Comissao.query()
-                .select("id", "nm_comissao")
                 .where("id", params.id_comissao)
                 .first();
 
@@ -119,6 +118,7 @@ class ComissaoController {
             const comissaoData = {
                 id: comissao.id,
                 nome: comissao.nm_comissao,
+                ativa: comissao.ic_ativo === 1,
                 membros: membros
             }
 
@@ -180,10 +180,10 @@ class ComissaoController {
                 return response.status(403).send({ response: "error", message: "Permição negada! Ação exclusiva dos Presidentes!" });
             }
 
-
             const data = {
                 id_comissao: params.id_comissao,
-                ...request.only(["id_cim", "ic_presidente"])
+                ic_presidente: 0,
+                ...request.only(["id_cim"])
             }
 
             // A comissão existe?
@@ -207,21 +207,7 @@ class ComissaoController {
 
             if (userInComissao) {
                 const comissao = await Comissao.query().where("id", userInComissao.id_comissao).first();
-                return response.status(409).send({ response: "error", message: `Usuário já pertence à ${comissao.nm_comissao}` });
-            }
-
-            // A comissão já tem um presidente?
-            if (data.ic_presidente === 1) {
-                const presidenteComissao = await ComissaoUsers.query()
-                    .where({
-                        id_comissao: params.id_comissao,
-                        ic_presidente: 1
-                    })
-                    .fetch();
-
-                if (presidenteComissao.rows.length > 0) {
-                    return response.status(409).send({ response: "error", message: "A comissão já possui um Presidente!", details: presidenteComissao });
-                }
+                return response.status(409).send({ response: "error", message: `Deputado já pertence à ${comissao.nm_comissao}` });
             }
 
             const comissaoAddUser = await ComissaoUsers.create(data);
@@ -230,8 +216,80 @@ class ComissaoController {
                 return response.status(422).send({ response: "error", message: "Não foi possível adicionar usuário a comissão!" });
             }
 
-            return response.status(200).send({ response: "success", message: "Usuário adicionado a comissão!", details: comissaoAddUser });
+            return response.status(200).send({ response: "success", message: "Deputado adicionado a comissão!", details: comissaoAddUser });
 
+        }
+        catch (error) {
+            console.error(error);
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
+        }
+    }
+
+    /* Adicionar usuário como Presidente */
+    async addPresidente({ auth, params, request, response }) {
+        try {
+            // O usuário logado é Presidente ou Presidente da comissão?
+            const isUserPresidente = await checkIsUserPresidente(auth, response);
+            const isUserPresidenteComissao = await checkIsUserPresidenteComissao(params.id_comissao, auth);
+
+            if (!isUserPresidente && !isUserPresidenteComissao) {
+                return response.status(403).send({ response: "error", message: "Permição negada! Ação exclusiva dos Presidentes!" });
+            }
+
+
+            const data = {
+                id_comissao: params.id_comissao,
+                ic_presidente: 1,
+                ...request.only(["id_cim"])
+            }
+
+            // A comissão existe?
+            const comissao = await Comissao.query().where("id", data.id_comissao).first();
+
+            if (!comissao) {
+                return response.status(404).send({ response: "error", message: "Comissão não encontrada!" });
+            }
+
+            // O usuário "id_cim" existe?
+            const user = await User.query().where("id_cim", data.id_cim).first();
+
+            if (!user) {
+                return response.status(404).send({ response: "error", message: "Usuário não encontrado!" });
+            }
+
+            // O usuário "id_cim" já está em alguma Comissão? Ignorar se for a mesma
+            const userInComissao = await ComissaoUsers.query().where("id_cim", data.id_cim).first();
+
+            if (userInComissao && userInComissao.id_comissao !== data.id_comissao) {
+                const comissao = await Comissao.query().where("id", userInComissao.id_comissao).first();
+                return response.status(409).send({ response: "error", message: `Deputado já pertence à ${comissao.nm_comissao}` });
+            }
+
+            // A comissão já tem um Presidente?
+            const presidenteComissao = await ComissaoUsers.query()
+                .where({
+                    id_comissao: data.id_comissao,
+                    ic_presidente: 1
+                })
+                .first();
+
+            if (presidenteComissao) {
+                // Finalizar mandato do Presidente atual
+                await ComissaoUsers.query().where("id_cim", presidenteComissao.id_cim).update({ ic_presidente: 0 });
+            }
+
+            // O usuário "CIM" já é membro?
+            if (userInComissao && userInComissao.id_comissao === data.id_comissao) {
+
+                // Nomear membro como Presidente
+                await ComissaoUsers.query().where("id_cim", userInComissao.id_cim).update({ ic_presidente: 1 });
+            }
+            else {
+                // Adicionar membro e nomear como Presidente
+                await ComissaoUsers.create(data);
+            }
+
+            return response.status(200).send({ response: "success", message: "Novo Presidente nomeado à comissão!" });
         }
         catch (error) {
             console.error(error);
@@ -315,7 +373,7 @@ class ComissaoController {
             }
 
             // Desativar comissão
-            if (params.ic_ativo === false) {
+            if (params.ic_ativo === "false") {
                 // A comissão tem ações pendentes?
 
 
@@ -324,13 +382,13 @@ class ComissaoController {
 
             const setComissao = await Comissao.query()
                 .where("id", params.id_comissao)
-                .update({ ic_ativo: params.ic_ativo ? 1 : 0 });
+                .update({ ic_ativo: params.ic_ativo === "true" ? 1 : 0 });
 
             if (!setComissao) {
                 return response.status(422).send({ response: "error", message: "Não foi possível alterar a atividade da comissão!" });
             }
 
-            return response.status(200).send({ response: "success", message: "Comissão atualizada!" });
+            return response.status(200).send({ response: "success", message: params.ic_ativo === "true" ? "Comissão ativada!" : "Comissão inativada!" });
         }
         catch (error) {
             console.error(error);
@@ -370,20 +428,13 @@ class ComissaoController {
                 return response.status(422).send({ response: "error", message: "Não foi possível remover usuário da comissão!" });
             }
 
-            return response.status(200).send({ response: "success", message: "Usuário removido da comissão!", details: comissaoRemoveUser });
+            return response.status(200).send({ response: "success", message: "Deputado removido da comissão!", details: comissaoRemoveUser });
         }
         catch (error) {
             console.error(error);
             return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
         }
     }
-
-    /* Nomear usuário Presidente da comissão */
-    async setUserPresidente({ auth, params, response }) {
-
-    }
-
-
 }
 
 module.exports = ComissaoController
