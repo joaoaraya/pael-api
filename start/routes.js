@@ -43,7 +43,7 @@ Route.group(() => {
     Route.get("acao/:nm_tipo/:nm_subtipo", "AcaoController.showDetails"); // Mostrar detalhes de um tipo de proposta ou emenda
 
     Route.post("acao/tipo=:nm_tipo", "AcaoController.store"); // Criar um tipo de ação
-    Route.post("acao/:id_acao/doc", "AcaoDocController.upload"); // Criar um documento anexo para uma ação já criada
+    Route.post("acao/:id_acao/doc", "AcaoDocController.upload"); // Criar um anexo (documento) para uma ação já criada
 
     Route.put("acao/:id_acao/status=:new_status", "AcaoController.update"); // Atualizar status de cada tipo de ação
     Route.post("acao/:id_acao/pauta/assinatura", "AcaoController.pautaAssinatura"); // Usuário registrar assinatura

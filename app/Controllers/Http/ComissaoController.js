@@ -5,6 +5,8 @@ const Comissao = use('App/Models/Comissao');
 const ComissaoUsers = use('App/Models/ComissaoUsers');
 const UserData = use('App/Models/UserData');
 const User = use('App/Models/User');
+const Acao = use('App/Models/Acoes/Acao');
+const AcaoComissoesEncaminhadas = use('App/Models/Acoes/AcaoComissoesEncaminhadas');
 
 class ComissaoController {
 
@@ -374,10 +376,25 @@ class ComissaoController {
 
             // Desativar comissão
             if (params.ic_ativo === "false") {
-                // A comissão tem ações pendentes?
 
+                // A comissão está em ações pendentes?
+                const acoesPendentes = await Acao.query().where("ic_ativo", 1).where("ds_status_atual", "comissao").fetch();
 
+                if (acoesPendentes && acoesPendentes.rows.length > 0) {
+                    let comissaoEncontrada = false;
 
+                    await Promise.all(acoesPendentes.toJSON().map(async (acao) => {
+                        const comissao = await AcaoComissoesEncaminhadas.query().where("id_acao", acao.id).where("id_comissao", params.id_comissao).first();
+
+                        if (comissao) {
+                            comissaoEncontrada = true;
+                        }
+                    }))
+
+                    if (comissaoEncontrada) {
+                        return response.status(400).send({ response: "error", message: "Existem ações em andamento que dependem desta comissão!" });
+                    }
+                }
             }
 
             const setComissao = await Comissao.query()
