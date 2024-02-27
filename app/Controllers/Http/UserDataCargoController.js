@@ -194,4 +194,4 @@ class UserDataCargoController {
     }
 }
 
-module.exports = UserDataCargoController
+module.exports = UserDataCargoController;

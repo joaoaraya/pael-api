@@ -1464,4 +1464,4 @@ class AcaoController {
     }
 }
 
-module.exports = AcaoController
+module.exports = AcaoController;

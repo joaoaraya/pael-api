@@ -60,4 +60,4 @@ class CheckController {
     }
 }
 
-module.exports = CheckController
+module.exports = CheckController;

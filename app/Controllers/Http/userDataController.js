@@ -1,13 +1,14 @@
 'use strict';
 
 const { checkIsSameUser, checkIsUserPresidente } = require('../../Functions/RestricaoDeAcessos');
+const { formatDateToISO } = require('../../Functions/Formatacao');
 // Sistema de criptografia
 const Hash = use('Hash');
 // Dados e funções para estas tabelas
 const User = use('App/Models/User');
 const UserData = use('App/Models/UserData');
 const UserHistory = use('App/Models/UserHistory');
-const { format } = require('date-fns');
+
 
 class UserDataController {
 
@@ -46,8 +47,6 @@ class UserDataController {
                             .fetch();
 
                         if (userHistories) {
-                            const formatDateToISO = (date) => (date ? format(new Date(date), 'yyyy-MM-dd') : null);
-
                             const cargos = userHistories.toJSON().map(cargo => ({
                                 nome: cargo.nm_cargo,
                                 dataNomeacao: formatDateToISO(cargo.dt_cargo_nomeacao),
@@ -142,8 +141,6 @@ class UserDataController {
                     .fetch();
 
                 let cargos = [];
-
-                const formatDateToISO = (date) => (date ? format(new Date(date), 'yyyy-MM-dd') : null);
 
                 if (userHistories) {
                     cargos = userHistories.toJSON().map(cargo => ({
@@ -265,4 +262,4 @@ class UserDataController {
     }
 }
 
-module.exports = UserDataController
+module.exports = UserDataController;

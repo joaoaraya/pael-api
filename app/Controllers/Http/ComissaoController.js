@@ -454,4 +454,4 @@ class ComissaoController {
     }
 }
 
-module.exports = ComissaoController
+module.exports = ComissaoController;
