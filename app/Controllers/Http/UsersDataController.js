@@ -2,8 +2,10 @@
 
 const { checkIsSameUser, checkIsUserPresidente } = require('../../Functions/RestricaoDeAcessos');
 const { formatDateToISO } = require('../../Functions/Formatacao');
+
 // Sistema de criptografia
 const Hash = use('Hash');
+
 // Dados e funções para estas tabelas
 const User = use('App/Models/User');
 const UserData = use('App/Models/UserData');
