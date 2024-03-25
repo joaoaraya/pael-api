@@ -15,7 +15,7 @@ async function checkIsSameUser(idCim, auth, response) {
     return auth.user.id_cim === user.id_cim;
 }
 
-// Verificar se o usuário autenticado é Presidente ou Suporte
+// Verificar se o usuário autenticado é Presidente ou Suporte (Adm superior)
 async function checkIsUserPresidente(auth, response) {
     // Mostrar o "id_cim" do usuario com o "nm_cargo" = PRESIDENTE
     const userPresidente = await UserData.query().select("id_cim").where("nm_cargo", "PRESIDENTE").first();
@@ -26,6 +26,20 @@ async function checkIsUserPresidente(auth, response) {
 
     // Verificar se o "id_cim" do usuário autenticado é o mesmo "id_cim" do usuario Presidente ou do Suporte
     return auth.user.id_cim === userPresidente.id_cim || auth.user.id_cim === "000000"
+}
+
+// Verificar se o usuário autenticado é secretario ou vice-presidente (Adm intermediario)
+async function checkIsUserSecretarioVice(auth) {
+    const cargos = ["1º VICE-PRESIDENTE", "2º VICE-PRESIDENTE", "1º SECRETÁRIO", "2º SECRETÁRIO"];
+
+    const users = await Promise.all(cargos.map(async (cargo) => {
+        const user = await UserData.query().select("id_cim").where("nm_cargo", cargo).first();
+        return user ? user.id_cim : null;
+    }));
+
+    const usersCIM = users.filter(userCIM => userCIM !== null);
+
+    return usersCIM.includes(auth.user.id_cim);
 }
 
 // Verificar se o usuário autenticado é Presidente da Comissão
@@ -40,4 +54,4 @@ async function checkIsUserPresidenteComissao(idComissao, auth) {
     return userPresidenteComissao ? auth.user.id_cim === userPresidenteComissao.id_cim : false;
 }
 
-module.exports = { checkIsSameUser, checkIsUserPresidente, checkIsUserPresidenteComissao }
+module.exports = { checkIsSameUser, checkIsUserPresidente, checkIsUserSecretarioVice, checkIsUserPresidenteComissao }

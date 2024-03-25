@@ -1,6 +1,6 @@
 'use strict';
 
-const { checkIsSameUser, checkIsUserPresidente } = require('../../Functions/RestricaoDeAcessos');
+const { checkIsSameUser, checkIsUserPresidente, checkIsUserSecretarioVice } = require('../../Functions/RestricaoDeAcessos');
 const { formatDateToISO } = require('../../Functions/Formatacao');
 
 // Sistema de criptografia
@@ -23,19 +23,20 @@ class UserDataController {
                 all: [...defaultColumns, "dt_nascimento", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"]
             };
 
-            // O usuário logado é o Presidente?
+            // O usuário logado é o Presidente, vice ou secretário?
             const isUserPresidente = await checkIsUserPresidente(auth, response);
+            const isUserSecretarioVice = await checkIsUserSecretarioVice(auth);
 
             // Quantas colunas mostrar? Mais para o Presidente / Menos para o usuário comum
-            let columns = isUserPresidente ? selectedColumns.all : selectedColumns.default;
+            let columns = (isUserPresidente || isUserSecretarioVice) ? selectedColumns.all : selectedColumns.default;
             let userData = await UserData.query().select(columns).orderBy('nm_pessoa', 'asc').fetch();
 
             if (!userData) {
                 return response.status(404).send({ response: "error", message: "Dados de usuários não encontrados!" });
             }
 
-            // Se eu for o usuário com o cargo de Presidente
-            if (isUserPresidente) {
+            // Se eu for o usuário com o cargo de Presidente, vice ou secretário
+            if (isUserPresidente || isUserSecretarioVice) {
 
                 // Adicionar histórico de cargos para cada usuário listado
                 userData = await Promise.all(userData.rows
@@ -115,6 +116,7 @@ class UserDataController {
             // O usuário logado é o dono do perfil ou Presidente?
             const isUser = await checkIsSameUser(idCim, auth, response);
             const isUserPresidente = await checkIsUserPresidente(auth, response);
+            const isUserSecretarioVice = await checkIsUserSecretarioVice(auth);
 
             const selectedColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao", "dt_nascimento", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"];
             let userData = await UserData.query().select(selectedColumns).where("id_cim", idCim).first();
@@ -133,8 +135,8 @@ class UserDataController {
                 situacao: userData.ds_situacao
             }
 
-            // Mostrar mais dados para o dono do perfil ou Presidente?
-            if (isUser || isUserPresidente) {
+            // Mostrar mais dados para o dono do perfil ou Presidente, vice ou secretário?
+            if (isUser || isUserPresidente || isUserSecretarioVice) {
                 // Adicionar o histórico de cargos para o usuário
                 const userHistories = await UserHistory.query()
                     .select("nm_cargo", "dt_cargo_nomeacao", "dt_cargo_termino")
@@ -172,10 +174,11 @@ class UserDataController {
     /* Criar dados de um usuário */
     async store({ auth, request, response }) {
         try {
-            // O usuário logado é o Presidente?
+            // O usuário logado é o Presidente, vice ou secretário?
             const isUserPresidente = await checkIsUserPresidente(auth, response);
+            const isUserSecretarioVice = await checkIsUserSecretarioVice(auth);
 
-            if (!isUserPresidente) {
+            if (!isUserPresidente && !isUserSecretarioVice) {
                 return response.status(403).send({ response: "error", message: "Permição negada!" });
             }
 
@@ -194,14 +197,17 @@ class UserDataController {
         }
     }
 
-    /* Atualizar dados de um usuário (FAZER UM NOVO) */
+    /* Atualizar dados de um usuário */
     async update({ auth, params, request, response }) {
         try {
-            // O usuário logado é o dono do perfil ou Presidente?
-            const isUser = await checkIsSameUser(params.id_cim, auth, response);
-            const isUserPresidente = await checkIsUserPresidente(auth, response);
+            const idCim = params.id_cim;
 
-            if (!isUser && !isUserPresidente) {
+            // O usuário logado é o dono do perfil ou Presidente?
+            const isUser = await checkIsSameUser(idCim, auth, response);
+            const isUserPresidente = await checkIsUserPresidente(auth, response);
+            const isUserSecretarioVice = await checkIsUserSecretarioVice(auth);
+
+            if (!isUser && !isUserPresidente && !isUserSecretarioVice) {
                 return response.status(403).send({ response: "error", message: "Permição negada!" });
             }
 
@@ -212,7 +218,7 @@ class UserDataController {
                 "nr_cpf",
                 "ds_email",
                 "nr_celular",
-                ...(isUserPresidente ? [
+                ...((isUserPresidente || isUserSecretarioVice) ? [
                     "id_loja",
                     "nm_loja",
                     "id_cim_suplente",
@@ -239,11 +245,14 @@ class UserDataController {
     /* Atualizar senha do usuário */
     async updatePassword({ auth, params, request, response }) {
         try {
-            // O usuário logado é o dono do perfil ou Presidente?
-            const isUser = await checkIsSameUser(params.id_cim, auth, response);
-            const isUserPresidente = await checkIsUserPresidente(auth, response);
+            const idCim = params.id_cim;
 
-            if (!isUser && !isUserPresidente) {
+            // O usuário logado é o dono do perfil ou Presidente?
+            const isUser = await checkIsSameUser(idCim, auth, response);
+            const isUserPresidente = await checkIsUserPresidente(auth, response);
+            const isUserSecretarioVice = await checkIsUserSecretarioVice(auth);
+
+            if (!isUser && !isUserPresidente && !isUserSecretarioVice) {
                 return response.status(403).send({ response: "error", message: "Permição negada!" });
             }
 

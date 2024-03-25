@@ -2,7 +2,7 @@
 
 const User = use('App/Models/User');
 const Hash = use('Hash');
-const { checkIsUserPresidente } = require('../../Functions/RestricaoDeAcessos');
+const { checkIsUserPresidente, checkIsUserSecretarioVice } = require('../../Functions/RestricaoDeAcessos');
 
 class AuthController {
     async login({ auth, request, response }) {
@@ -32,10 +32,11 @@ class AuthController {
     }
 
     async register({ auth, request, response }) {
-        // O usuário logado é o Presidente?
+        // O usuário logado é o Presidente, vice ou secretário?
         const isUserPresidente = await checkIsUserPresidente(auth, response);
+        const isUserSecretarioVice = await checkIsUserSecretarioVice(auth);
 
-        if (!isUserPresidente) {
+        if (!isUserPresidente && !isUserSecretarioVice) {
             return response.status(403).send({ response: "error", message: "Permição negada!" });
         }
 

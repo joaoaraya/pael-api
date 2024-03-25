@@ -1,7 +1,7 @@
 'use strict';
 
 const { v4: newUuid } = require('uuid');
-const { checkIsSameUser, checkIsUserPresidente, checkIsUserPresidenteComissao } = require('../../Functions/RestricaoDeAcessos');
+const { checkIsSameUser, checkIsUserPresidente, checkIsUserSecretarioVice, checkIsUserPresidenteComissao } = require('../../Functions/RestricaoDeAcessos');
 const { checarAssinaturasNecessarias, checarPareceresNecessarios, checarEmendasPendentes } = require('../../Functions/AcaoChecagens');
 const Acao = use('App/Models/Acoes/Acao');
 const AcaoProposta = use('App/Models/Acoes/AcaoProposta');
@@ -184,8 +184,9 @@ class AcaoController {
                 return response.status(404).send({ response: "warning", message: "Nenhuma ação encontrada!" });
             }
 
-            // O usuário é Presidente?
+            // O usuário é Presidente, vice ou secretario?
             const isUserPresidente = await checkIsUserPresidente(auth, response);
+            const isUserSecretarioVice = await checkIsUserSecretarioVice(auth);
 
             let data = [];
 
@@ -274,8 +275,38 @@ class AcaoController {
                     }
                 }
 
+                // Ações pendentes do Secretário ou Vice-Presidente
+                let acaoPendenteSecretarioVice = false;
+
+                if (isUserSecretarioVice) {
+                    const statusAtual = acao.ds_status_atual;
+
+                    // Ações em pauta com assinaturas suficientes (para enc. comissão)
+                    if (statusAtual === "pauta") {
+                        // A ação tem o mínimo de assinaturas? 
+                        const assinaturasNecessarias = await checarAssinaturasNecessarias(acao);
+
+                        if (assinaturasNecessarias) {
+                            acaoPendenteSecretarioVice = true;
+                        }
+                    }
+
+                    // Ações em comissão com todos os pareceres (para enc. plenário)
+                    if (statusAtual === "comissao") {
+                        // Todas comissões deram seu parecer?
+                        const pareceresNecessarios = await checarPareceresNecessarios(acao);
+
+                        if (pareceresNecessarios) {
+                            acaoPendenteSecretarioVice = true;
+                        }
+                    }
+                }
+
                 // Adicionar ação na lista se obedecer as pendências
-                if (ajustePendenteAutor || parecerPendenteComissao || acaoPendentePresidente) {
+                if (ajustePendenteAutor ||
+                    parecerPendenteComissao ||
+                    acaoPendentePresidente ||
+                    acaoPendenteSecretarioVice) {
                     data.push({
                         id: acao.id,
                         ativo: acao.ic_ativo === 1,
@@ -762,6 +793,7 @@ class AcaoController {
             // O usuário logado é o autor da ação ou Presidente?
             const isUser = await checkIsSameUser(acao.id_cim_autor, auth, response);
             const isUserPresidente = await checkIsUserPresidente(auth, response);
+            const isUserSecretarioVice = await checkIsUserSecretarioVice(auth);
 
             // Qual o status atual da ação?
             const acaoStatusAtual = acao.ds_status_atual;
@@ -890,9 +922,9 @@ class AcaoController {
                         return response.status(400).send({ response: "error", message: "Quantidade de assinaturas abaixo do mínimo!" });
                     }
 
-                    // Sou o Presidente?
-                    if (!isUserPresidente) {
-                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente!" });
+                    // Sou o Presidente, vice ou secretario?
+                    if (!isUserPresidente && !isUserSecretarioVice) {
+                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente, Vice ou Secretário!" });
                     }
 
                     // A comissão existe?
@@ -951,9 +983,9 @@ class AcaoController {
                         }
                     }
 
-                    // Sou o Presidente?
-                    if (!isUserPresidente) {
-                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente!" });
+                    // Sou o Presidente, vice ou secretario?
+                    if (!isUserPresidente && !isUserSecretarioVice) {
+                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente, Vice ou Secretário!" });
                     }
 
                     // Encaminhar para o plenário
@@ -1074,9 +1106,9 @@ class AcaoController {
                         return response.status(400).send({ response: "error", message: "Não é possível alterar o status para comissão se não estiver em redação!" });
                     }
 
-                    // Sou o Presidente?
-                    if (!isUserPresidente) {
-                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente!" });
+                    // Sou o Presidente, vice ou secretario?
+                    if (!isUserPresidente && !isUserSecretarioVice) {
+                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente, Vice ou Secretário!" });
                     }
 
                     // A comissão existe?
@@ -1126,9 +1158,9 @@ class AcaoController {
                         return response.status(400).send({ response: "error", message: "Aguarde todas as comissões enviarem seu parecer!" });
                     }
 
-                    // Sou o Presidente?
-                    if (!isUserPresidente) {
-                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente!" });
+                    // Sou o Presidente, vice ou secretario?
+                    if (!isUserPresidente && !isUserSecretarioVice) {
+                        return response.status(403).send({ response: "error", message: "Ação exclusiva do Presidente, Vice ou Secretário!" });
                     }
 
                     // Encaminhar para o plenário

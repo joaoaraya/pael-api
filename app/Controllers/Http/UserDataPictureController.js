@@ -1,6 +1,6 @@
 'use strict';
 
-const { checkIsSameUser, checkIsUserPresidente } = require('../../Functions/RestricaoDeAcessos');
+const { checkIsSameUser, checkIsUserPresidente, checkIsUserSecretarioVice } = require('../../Functions/RestricaoDeAcessos');
 const Helpers = use('Helpers');
 const Drive = use('Drive');
 const User = use('App/Models/User');
@@ -27,8 +27,9 @@ class UserDataPictureController {
             // O usuário logado é o dono do perfil ou Presidente?
             const isUser = await checkIsSameUser(params.id_cim, auth, response);
             const isUserPresidente = await checkIsUserPresidente(auth, response);
+            const isUserSecretarioVice = await checkIsUserSecretarioVice(auth);
 
-            if (!isUser && !isUserPresidente) {
+            if (!isUser && !isUserPresidente && !isUserSecretarioVice) {
                 return response.status(403).send({ response: "error", message: "Permição negada!" });
             }
 

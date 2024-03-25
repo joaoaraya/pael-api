@@ -19,10 +19,11 @@ Route.group(() => {
     Route.put("user/:id_cim/password", "UserDataController.updatePassword"); // Atualizar senha de um usuário
     Route.put("user/:id_cim/picture", "UserDataPictureController.upload"); // Atualizar foto de perfil
 
-    Route.get("users/cargos", "UserDataCargoController.index"); // Mostrar todos os cargos
+    Route.get("users/cargos", "UserDataCargoController.indexUsers"); // Mostrar todos os cargos atribuidos
+    Route.get("cargos", "UserDataCargoController.index"); // Mostrar lista de todos cargos
     Route.post("user/:id_cim/cargo", "UserDataCargoController.store"); // Atribuir novo cargo
+    Route.post("user/:id_cim/cargo=presidente", "UserDataCargoController.changePresidente"); // Atribuir cargo de Presidente para outro usuário
     Route.put("user/:id_cim/cargo=end", "UserDataCargoController.end"); // Finalizar um cargo
-    Route.put("user/:id_cim/cargo=presidente", "UserDataCargoController.changePresidente"); // Atribuir cargo de Presidente para outro usuário
 
 
     Route.get("comissoes", "ComissaoController.index"); // Mostrar todas comissões
@@ -59,6 +60,7 @@ Route.group(() => {
 
 
     Route.get("check/user/presidente", "CheckController.presidente"); // Checar se sou o presidente do sistema (retorna true/false)
+    Route.get("check/user/secretario-vice", "CheckController.secretarioVice"); // Checar se sou o secretario ou vice-presidente (retorna true/false)
     Route.get("check/user/presidente/comissao=:id_comissao", "CheckController.presidenteComissao"); // Checar se sou presidente de uma comissão especifica (retorna true/false)
     Route.get("check/user/autor/cim=:id_cim", "CheckController.autor"); // Checar se sou o autor de algo (retorna true/false)
     Route.post("check/user/password", "CheckController.password"); // Checar se a senha do usuario auth está certa (true/false)

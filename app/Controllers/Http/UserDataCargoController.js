@@ -7,10 +7,30 @@ const Database = use('Database');
 const UserData = use('App/Models/UserData');
 const UserHistory = use('App/Models/UserHistory');
 
+
+const todosCargos = [
+    "PRESIDENTE",
+    "1º VICE-PRESIDENTE",
+    "2º VICE-PRESIDENTE",
+    "1º SECRETÁRIO",
+    "2º SECRETÁRIO",
+    "PROCURADOR LEGISLATIVO",
+    "PROCURADOR LEGISLATIVO SUPLENTE",
+    "DIRETOR DE HOSPITALÁRIA",
+    "DIRETOR DE HOSPITALÁRIA SUPLENTE",
+    "DIRETOR DE CERIMONIAL",
+    "DIRETOR DE CERIMONIAL SUPLENTE",
+    "DIRETOR DE HARMONIA",
+    "DIRETOR DE HARMONIA SUPLENTE",
+    "DIRETOR DE GUARDA LEGISLATIVA",
+    "DIRETOR DE GUARDA LEGISLATIVA SUPLENTE"
+];
+
+
 class UserDataCargoController {
 
     /* Listar todos cargos atribuídos aos usuarios */
-    async index({ response }) {
+    async indexUsers({ response }) {
         try {
             // Liste todos os cargos ocupados por usuarios
             const userCargos = await UserData.query()
@@ -26,6 +46,17 @@ class UserDataCargoController {
                     cargo: user.nm_cargo
                 }));
             }
+        }
+        catch (error) {
+            console.error(error);
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", details: error });
+        }
+    }
+
+    /* Listar todos cargos */
+    async index({ response }) {
+        try {
+            return todosCargos;
         }
         catch (error) {
             console.error(error);
@@ -64,6 +95,11 @@ class UserDataCargoController {
                 return response.status(409).send({ response: "error", message: "Cargo indisponível!" });
             }
 
+            // Verificar se o cargo é válido
+            if (!todosCargos.includes(dataCargo.nm_cargo)) {
+                return response.status(400).send({ response: "error", message: "Cargo inválido!" });
+            }
+
             // Atribuir cargo ao id_cim do usuario + salvar o histórico
             const userCargo = await UserData.query().where("id_cim", params.id_cim).update(dataCargo);
 
@@ -72,6 +108,7 @@ class UserDataCargoController {
                 ic_cargo_atual: 1,
                 ...request.only(["nm_cargo", "dt_cargo_nomeacao", "dt_cargo_termino"])
             }
+
             const userHistory = await UserHistory.create(dataHistory);
 
             if (!userCargo && !userHistory) {
@@ -86,8 +123,8 @@ class UserDataCargoController {
         }
     }
 
-    /* Atribuir o cargo de Presidente para outro usuario */
-    async changePresidente({ auth, params, response }) {
+    /* Atribuir o cargo de Presidente para outro usuário */
+    async changePresidente({ auth, params, request, response }) {
         try {
             // O usuário logado é o Presidente?
             const isUserPresidente = await checkIsUserPresidente(auth, response);
@@ -134,8 +171,7 @@ class UserDataCargoController {
                 id_cim: params.id_cim,
                 ic_cargo_atual: 1,
                 nm_cargo: "PRESIDENTE",
-                dt_cargo_nomeacao: Database.raw('NOW()'), // Data atual
-                dt_cargo_termino: Database.raw('DATE_ADD(NOW(), INTERVAL 4 YEAR)') // Data atual + 4 anos
+                ...request.only(["dt_cargo_nomeacao", "dt_cargo_termino"])
             });
 
             if (!newUserCargo && !newUserHistory) {

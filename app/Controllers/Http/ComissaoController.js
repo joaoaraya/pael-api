@@ -230,12 +230,11 @@ class ComissaoController {
     /* Adicionar usuário como Presidente */
     async addPresidente({ auth, params, request, response }) {
         try {
-            // O usuário logado é Presidente ou Presidente da comissão?
+            // O usuário logado é Presidente?
             const isUserPresidente = await checkIsUserPresidente(auth, response);
-            const isUserPresidenteComissao = await checkIsUserPresidenteComissao(params.id_comissao, auth);
 
-            if (!isUserPresidente && !isUserPresidenteComissao) {
-                return response.status(403).send({ response: "error", message: "Permição negada! Ação exclusiva dos Presidentes!" });
+            if (!isUserPresidente) {
+                return response.status(403).send({ response: "error", message: "Permição negada! Ação exclusiva do Presidente!" });
             }
 
 
