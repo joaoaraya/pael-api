@@ -17,7 +17,7 @@ class UserDataController {
     /* Mostrar dados de todos os usuários */
     async index({ auth, response }) {
         try {
-            const defaultColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao"];
+            const defaultColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao", "dt_situacao"];
             const selectedColumns = {
                 default: defaultColumns,
                 all: [...defaultColumns, "dt_nascimento", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"]
@@ -64,6 +64,7 @@ class UserDataController {
                                 cargo: user.nm_cargo,
                                 ativo: user.ic_ativo === 1,
                                 situacao: user.ds_situacao,
+                                situacaoData: formatDateToISO(user.dt_situacao),
                                 dataNascimento: formatDateToISO(user.dt_nascimento),
                                 cpf: user.nr_cpf,
                                 email: user.ds_email,
@@ -86,7 +87,8 @@ class UserDataController {
                         lojaNumero: user.id_loja,
                         cargo: user.nm_cargo,
                         ativo: user.ic_ativo === 1,
-                        situacao: user.ds_situacao
+                        situacao: user.ds_situacao,
+                        situacaoData: formatDateToISO(user.dt_situacao)
                     }));
             }
 
@@ -118,7 +120,7 @@ class UserDataController {
             const isUserPresidente = await checkIsUserPresidente(auth, response);
             const isUserSecretarioVice = await checkIsUserSecretarioVice(auth);
 
-            const selectedColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao", "dt_nascimento", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"];
+            const selectedColumns = ["nm_pessoa", "id_cim", "nm_loja", "id_loja", "nm_cargo", "ic_ativo", "ds_situacao", "dt_situacao", "dt_nascimento", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"];
             let userData = await UserData.query().select(selectedColumns).where("id_cim", idCim).first();
 
             if (!userData) {
@@ -132,7 +134,8 @@ class UserDataController {
                 lojaNumero: userData.id_loja,
                 cargo: userData.nm_cargo,
                 ativo: userData.ic_ativo === 1,
-                situacao: userData.ds_situacao
+                situacao: userData.ds_situacao,
+                situacaoData: formatDateToISO(userData.dt_situacao)
             }
 
             // Mostrar mais dados para o dono do perfil ou Presidente, vice ou secretário?
@@ -174,26 +177,31 @@ class UserDataController {
     /* Criar dados de um usuário */
     async store({ auth, request, response }) {
         try {
-            // O usuário logado é o Presidente, vice ou secretário?
+            // Verificar se o usuário logado é o Presidente, vice ou secretário
             const isUserPresidente = await checkIsUserPresidente(auth, response);
             const isUserSecretarioVice = await checkIsUserSecretarioVice(auth);
 
             if (!isUserPresidente && !isUserSecretarioVice) {
-                return response.status(403).send({ response: "error", message: "Permição negada!" });
+                return response.status(403).send({ response: "error", message: "Permissão negada!" });
             }
 
+            // Extrair os dados da requisição
             const data = request.only(["id_cim", "nm_pessoa", "ic_ativo", "ds_situacao", "id_loja", "nm_loja", "dt_nascimento", "nr_cpf", "ds_email", "nr_celular", "id_cim_suplente", "nm_suplente"]);
-            const userData = await UserData.create(data);
+
+            // Criar um novo registro de UserData
+            const userData = await UserData.create({
+                ...data,
+                dt_situacao: new Date() // Data atual
+            });
 
             if (!userData) {
                 return response.status(422).send({ response: "error", message: "Não foi possível cadastrar dados!" });
             }
 
             return response.status(200).send({ response: "success", message: "Novo deputado cadastrado!", details: userData });
-        }
-        catch (error) {
+        } catch (error) {
             console.error(error);
-            return response.status(500).send({ response: "error", message: "Erro no servidor!", datails: error });
+            return response.status(500).send({ response: "error", message: "Erro no servidor!", details: error.message });
         }
     }
 
@@ -224,7 +232,8 @@ class UserDataController {
                     "id_cim_suplente",
                     "nm_suplente",
                     "ic_ativo",
-                    "ds_situacao"
+                    "ds_situacao",
+                    "dt_situacao"
                 ] : [])
             ]); // Quais colunas mostrar
 

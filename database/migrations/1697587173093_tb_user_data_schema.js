@@ -11,6 +11,7 @@ class TbUserDataSchema extends Schema {
             table.string('nm_pessoa', 64).notNullable()
             table.boolean('ic_ativo').notNullable()
             table.string('ds_situacao', 64).notNullable()
+            table.dateTime('dt_situacao').notNullable()
             table.string('id_loja', 10).notNullable()
             table.string('nm_loja', 64).notNullable()
             table.date('dt_nascimento').nullable()

@@ -1231,7 +1231,8 @@ class AcaoController {
                         },
                         userData: {
                             ic_ativo: 0,
-                            ds_situacao: acaoTipo === "licenca" ? "LICENCIADO" : "RENUNCIADO"
+                            ds_situacao: acaoTipo === "licenca" ? "LICENCIADO" : "RENUNCIADO",
+                            dt_situacao: new Date() // Data atual
                         }
                     }
 
