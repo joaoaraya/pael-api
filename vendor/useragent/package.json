@@ -1,0 +1,8 @@
+{
+  "name": "@pael/useragent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Substituto mínimo de useragent@2.3.0: só a função is(), a única usada pelo AdonisJS 4",
+  "main": "index.js",
+  "license": "MIT"
+}

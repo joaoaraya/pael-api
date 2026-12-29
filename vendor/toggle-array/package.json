@@ -1,0 +1,8 @@
+{
+  "name": "@pael/toggle-array",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Substituto de toggle-array@1.0.1 sem prototype pollution",
+  "main": "index.js",
+  "license": "MIT"
+}
